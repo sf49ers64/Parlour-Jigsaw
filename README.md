@@ -69,6 +69,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.1
+
+- New sounds for picking up a piece (a dry cardboard lift) and for locking one into place (a cardboard snap with a small thud), in place of the old electronic ticks.
+
 ## What's new in 9.0
 
 - Tapping a piece in the tray and then tapping the board now reliably places it, and the haptics setting takes effect straight away.

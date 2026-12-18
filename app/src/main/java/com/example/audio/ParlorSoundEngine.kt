@@ -334,21 +334,23 @@ class ParlorSoundEngine {
             addFeltNote(buf, 0.16f, 440.00f, 0.36f, 0.30f)
             addFeltNote(buf, 0.16f, 329.63f, 0.36f, 0.22f)
         }
-        ParlorSfx.PIECE_PICKUP -> renderBuffer(0.045f) { buf ->
-            // Ultra-light crisp cardboard/wooden tile lift tick (no low-end clunk)
-            addCrispTap(buf, startSec = 0.0f, freq = 1380f, amp = 0.26f, decay = 145f)
-            addCrispTap(buf, startSec = 0.003f, freq = 2420f, amp = 0.14f, decay = 190f)
+        ParlorSfx.PIECE_PICKUP -> renderBufferNormalized(0.06f, peak = 0.30f) { buf ->
+            // Cardboard lift: a dry little scuff as the piece comes off the table
+            addFilteredNoise(buf, startSec = 0f, dur = 0.03f, amp = 1f, type = FilterType.BAND_PASS,
+                freq = 2300f, q = 1.1f, attack = 0.002f, decay = 110f, seed = 11)
         }
         ParlorSfx.PIECE_TAP -> renderBuffer(0.055f) { buf ->
             // Delicate, clean tabletop tap for rotating or setting a loose piece on baize felt
             addCrispTap(buf, startSec = 0.0f, freq = 940f, amp = 0.34f, decay = 115f)
             addCrispTap(buf, startSec = 0.004f, freq = 1860f, amp = 0.18f, decay = 160f)
         }
-        ParlorSfx.PIECE_SNAP -> renderBuffer(0.11f) { buf ->
-            // Tactile interlocking jigsaw click-snap with a subtle bright harmonic confirm
-            addCrispTap(buf, startSec = 0.0f, freq = 1120f, amp = 0.40f, decay = 120f)
-            addCrispTap(buf, startSec = 0.014f, freq = 1760f, amp = 0.32f, decay = 135f)
-            addFeltNote(buf, startSec = 0.018f, freq = 1046.50f, duration = 0.065f, amp = 0.16f)
+        ParlorSfx.PIECE_SNAP -> renderBufferNormalized(0.12f, peak = 0.55f) { buf ->
+            // Cardboard snap: two quick clicks and a small thud as the piece presses into place
+            addFilteredNoise(buf, startSec = 0f, dur = 0.006f, amp = 1f, type = FilterType.BAND_PASS,
+                freq = 2600f, q = 1.6f, attack = 0.0005f, decay = 300f, seed = 51)
+            addFilteredNoise(buf, startSec = 0.018f, dur = 0.008f, amp = 1.3f, type = FilterType.BAND_PASS,
+                freq = 1700f, q = 1.4f, attack = 0.0005f, decay = 260f, seed = 52)
+            addThump(buf, startSec = 0.018f, freq = 150f, amp = 0.5f, decay = 60f)
         }
         ParlorSfx.PIECE_BRUSH -> renderBuffer(0.075f) { buf ->
             // Soft feathery double-tick when sliding a piece back into the velvet tray
@@ -520,6 +522,67 @@ class ParlorSoundEngine {
             val freq = baseFreq * (1f + 0.35f * exp(-t * 95f))
             val body = sin(2.0 * PI * freq * t) + 0.38 * sin(2.0 * PI * freq * 2.42 * t)
             buf[idx] += (body * env * amp).toFloat()
+        }
+    }
+
+    /** Like [renderBuffer], but scales the mix to [peak] first so effects sit at a consistent level. */
+    private fun renderBufferNormalized(durationSec: Float, peak: Float, block: (FloatArray) -> Unit): ShortArray {
+        val buf = FloatArray((durationSec * sampleRate).roundToInt().coerceAtLeast(1))
+        block(buf)
+        var max = 1e-6f
+        for (v in buf) max = maxOf(max, abs(v))
+        val gain = peak / max
+        for (i in buf.indices) buf[i] *= gain
+        return floatToPcm16(buf)
+    }
+
+    private enum class FilterType { BAND_PASS, LOW_PASS, HIGH_PASS }
+
+    /** Enveloped white noise through an RBJ biquad; the filter rings for [tail] seconds after the burst. */
+    private fun addFilteredNoise(
+        buf: FloatArray, startSec: Float, dur: Float, amp: Float, type: FilterType,
+        freq: Float, q: Float, attack: Float, decay: Float, seed: Int, tail: Float = 0.03f
+    ) {
+        val w = 2.0 * PI * freq / sampleRate
+        val c = cos(w)
+        val alpha = sin(w) / (2.0 * q)
+        val (b0, b1, b2) = when (type) {
+            FilterType.BAND_PASS -> Triple(alpha, 0.0, -alpha)
+            FilterType.LOW_PASS -> Triple((1 - c) / 2, 1 - c, (1 - c) / 2)
+            FilterType.HIGH_PASS -> Triple((1 + c) / 2, -(1 + c), (1 + c) / 2)
+        }
+        val a0 = 1 + alpha
+        val nb0 = b0 / a0; val nb1 = b1 / a0; val nb2 = b2 / a0
+        val a1 = -2 * c / a0; val a2 = (1 - alpha) / a0
+        var state = if (seed == 0) 1 else seed
+        val start = (startSec * sampleRate).roundToInt()
+        val len = ((dur + tail) * sampleRate).roundToInt()
+        var x1 = 0.0; var x2 = 0.0; var y1 = 0.0; var y2 = 0.0
+        for (i in 0 until len) {
+            val t = i.toDouble() / sampleRate
+            // xorshift32 white noise in [-1, 1]
+            state = state xor (state shl 13)
+            state = state xor (state ushr 17)
+            state = state xor (state shl 5)
+            val noise = (state.toUInt().toDouble() / 4294967295.0) * 2.0 - 1.0
+            val x = if (t < dur) noise * minOf(1.0, t / attack) * exp(-t * decay) else 0.0
+            val y = nb0 * x + nb1 * x1 + nb2 * x2 - a1 * y1 - a2 * y2
+            x2 = x1; x1 = x; y2 = y1; y1 = y
+            val idx = start + i
+            if (idx in buf.indices) buf[idx] += (y * amp).toFloat()
+        }
+    }
+
+    /** Low body thud with a quick downward pitch bend. */
+    private fun addThump(buf: FloatArray, startSec: Float, freq: Float, amp: Float, decay: Float) {
+        val start = (startSec * sampleRate).roundToInt()
+        val len = (0.09f * sampleRate).roundToInt()
+        var phase = 0.0
+        for (i in 0 until len) {
+            val t = i.toDouble() / sampleRate
+            phase += 2.0 * PI * freq * (1 + 0.6 * exp(-t * 140)) / sampleRate
+            val idx = start + i
+            if (idx in buf.indices) buf[idx] += (sin(phase) * minOf(1.0, t / 0.001) * exp(-t * decay) * amp).toFloat()
         }
     }
 
