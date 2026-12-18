@@ -1,0 +1,80 @@
+# Parlour - Jigsaw
+
+A classic jigsaw puzzle game for Android. Pull up a chair at a green baize table, tip out the pieces, and work through a collection of hand-picked pictures, or your own photos, with a little chamber music and a mentor at your elbow.
+
+[**⬇ Download the latest APK**](https://github.com/sf49ers64/Parlour-Jigsaw/releases/latest)
+
+Requires Android 7.0 or later.
+
+---
+
+## The puzzles
+
+- **50 built-in pictures**: gardens, harbours and skies, cosy interiors, travel scenes, wildlife and more, from Santorini Sunset to the Clockmaker's Shop.
+- **Your own photos.** Import any picture from your gallery and it becomes a puzzle. No storage permission needed.
+- **Nine sizes**, from a 9-piece warm-up to a 500-piece Grand Salon:
+
+| Pieces | 9 | 16 | 25 | 36 | 49 | 64 | 100 | 256 | 500 |
+|--------|---|----|----|----|----|----|-----|-----|-----|
+| Name | Quick Warmup | Cozy Parlour | Classic Cut | Club Table | Artisan | Grandmaster | Heirloom | Master Cut | Grand Salon |
+
+Every piece is cut with real interlocking tabs and blanks, and a fresh cut is made each time you start.
+
+## Features
+
+- **Drag, drop, snap.** Drag a piece near its spot and it clicks into place. Or tap a piece in the tray, then tap where it goes on the board.
+- **Optional rotation.** Turn it on and pieces come out of the box at random angles; tap a piece to turn it 90°.
+- **Sorting help.** Show only edge pieces, sweep loose pieces back to the tray, peek at the finished picture, or lay a faint guide image on the board.
+- **Pinch to zoom** on big puzzles, with quick zoom presets.
+- **Parlour mentors.** Capt. Redbeard, Lady Evelyn or Prof. Barnaby cheer you on. Tap Hint once to have them point out a good next piece, and again to have them place it for you.
+- **Saves itself.** Leave mid-puzzle and pick up exactly where you left off, with several puzzles on the go at once.
+- **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), Evening Parlour lighting, haptics, and separate music and sound-effect controls.
+- **No ads, no account, no internet needed.**
+
+## Installing
+
+1. Download `Parlour-Jigsaw-vX.Y.apk` from the [latest release](https://github.com/sf49ers64/Parlour-Jigsaw/releases/latest).
+2. Open it on your device. If Android asks, allow your browser or file manager to install unknown apps.
+
+New releases install over the old one and keep your saved puzzles and settings.
+
+## Built with AI
+
+Parlour - Jigsaw was made with the help of AI, and I'd rather say so plainly:
+
+- **Gemini** (Google AI Studio) generated the original app's code: the puzzle engine, the interface and the mentors' dialogue.
+- **Claude** (Anthropic) reviewed the code, fixed the bugs listed under "What's new in 9.0", and set up the automatic release workflow and this README.
+- **sf49ers64** came up with the idea, directed the work, tested the app on real devices and decides what ships.
+
+## Building from source
+
+Built with Kotlin and Jetpack Compose. You'll need JDK 21 and the Android SDK (platform 36.1).
+
+```sh
+./gradlew assembleDebug
+```
+
+The APK lands in `app/build/outputs/apk/debug/`.
+
+The debug build is signed with `debug.keystore` in the project root, which isn't kept in this repository. Put your own there before building (Android Studio can create one, or use `keytool`).
+
+## Publishing a release
+
+Releases are built and published automatically by GitHub Actions:
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Push to `main`.
+
+About five minutes later, a release called `v<versionName>` appears with the signed APK attached. Pushes that don't change the version are skipped. You can also start a build from the **Actions** tab with **Run workflow**.
+
+The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
+
+## What's new in 9.0
+
+- Tapping a piece in the tray and then tapping the board now reliably places it, and the haptics setting takes effect straight away.
+- The puzzle clock pauses while the app is in the background.
+- A picture that can't be loaded now shows a message instead of crashing the app.
+- Saving is safer: two saves can no longer write over each other.
+- Puzzle pictures and mentor portraits use much less memory on high-resolution screens.
+- The 16×16 puzzle is now labelled 256 pieces, which is what it actually has.
+- Renamed to Parlour - Jigsaw; the app drawer shows a clean "Jigsaw".

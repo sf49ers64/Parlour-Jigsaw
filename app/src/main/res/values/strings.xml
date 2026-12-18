@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">Parlour - Jigsaw</string>
+    <string name="launcher_label">Jigsaw</string>
+    <string name="parlor_subtitle">Classic Parlour Jigsaw Puzzles</string>
+    <string name="tab_gallery">Gallery</string>
+    <string name="tab_mentors">Mentors</string>
+    <string name="tab_guide">Guide</string>
+    <string name="tab_settings">Table</string>
+    <string name="action_play_now">Begin Puzzle</string>
+    <string name="action_continue">Resume Table</string>
+    <string name="action_import_photo">Import Photo</string>
+    <string name="action_hint">Mentor Hint</string>
+    <string name="action_rotate">Rotate 90°</string>
+    <string name="action_back">Back to Gallery</string>
+    <string name="action_play_again">Shuffle Again</string>
+    <string name="choose_puzzle_heading">The Parlour Collection</string>
+    <string name="saved_puzzles_heading">Saved Puzzles</string>
+    <string name="custom_photos_heading">Your Imported Pictures</string>
+    <string name="choose_mentor_heading">Parlour Mentors</string>
+    <string name="session_ledger">Evening Puzzle Ledger</string>
+    <string name="table_customization">Tabletop Finishes</string>
+    <string name="action_save_progress">Save Progress</string>
+    <string name="action_save_exit">Save &amp; Exit</string>
+    <string name="cd_hero_banner">Warm wooden parlour table set for an evening jigsaw puzzle</string>
+    <string name="cd_mentor_portrait">Mentor portrait</string>
+    <string name="cd_back_button">Return to puzzle gallery</string>
+    <string name="cd_tidy_button">Tidy loose pieces back to tray</string>
+    <string name="cd_ghost_button">Toggle faint reference guide on board</string>
+    <string name="cd_hint_button">Ask mentor for a jigsaw hint</string>
+    <string name="cd_edges_button">Toggle outer border pieces only</string>
+    <string name="cd_preview_button">Peek at completed puzzle picture</string>
+    <string name="cd_rotate_button">Rotate selected piece 90 degrees clockwise</string>
+    <string name="cd_audio_toggle">Toggle parlour audio</string>
+    <string name="cd_delete_custom_photo">Remove custom photo</string>
+    <string name="cd_delete_saved_puzzle">Discard saved puzzle</string>
+</resources>

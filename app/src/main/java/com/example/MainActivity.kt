@@ -1,0 +1,240 @@
+package com.example
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ui.screens.*
+import com.example.ui.theme.AllTableFinishes
+import com.example.ui.theme.EmeraldBaizeTable
+import com.example.ui.theme.ParlorClassicsTheme
+import com.example.viewmodel.ParlorTab
+import com.example.viewmodel.ParlorViewModel
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            ParlorJigsawApp()
+        }
+    }
+}
+
+private data class ParlorNavItem(
+    val tab: ParlorTab,
+    val labelRes: Int,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector
+)
+
+private val parlorNavItems = listOf(
+    ParlorNavItem(ParlorTab.GALLERY, R.string.tab_gallery, Icons.Rounded.GridView, Icons.Outlined.GridView),
+    ParlorNavItem(ParlorTab.MENTORS, R.string.tab_mentors, Icons.Rounded.Face, Icons.Outlined.Face),
+    ParlorNavItem(ParlorTab.GUIDE, R.string.tab_guide, Icons.Rounded.MenuBook, Icons.Outlined.MenuBook),
+    ParlorNavItem(ParlorTab.TABLE, R.string.tab_settings, Icons.Rounded.Tune, Icons.Outlined.Tune)
+)
+
+@Composable
+fun ParlorJigsawApp(
+    viewModel: ParlorViewModel = viewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val finish = AllTableFinishes.find { it.id == uiState.settings.tableFinishId } ?: EmeraldBaizeTable
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> viewModel.onAppForegroundChanged(true)
+                Lifecycle.Event.ON_PAUSE -> viewModel.onAppForegroundChanged(false)
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    ParlorClassicsTheme(
+        darkTheme = uiState.settings.darkParlorMode,
+        tableFinish = finish
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            AnimatedContent(
+                targetState = uiState.isOnPuzzleTable && uiState.activeSession != null,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "parlor_root_transition"
+            ) { onTable ->
+                val session = uiState.activeSession
+                if (onTable && session != null) {
+                    ActiveJigsawTableScreen(
+                        uiState = uiState,
+                        session = session,
+                        viewModel = viewModel
+                    )
+                } else {
+                    ParlorHallScaffold(viewModel = viewModel)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ParlorHallScaffold(
+    viewModel: ParlorViewModel
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useNavRail = maxWidth >= 700.dp
+
+        if (useNavRail) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+            ) {
+                NavigationRail(
+                    containerColor = MaterialTheme.colorScheme.surface
+                ) {
+                    Spacer(Modifier.height(12.dp))
+                    parlorNavItems.forEach { item ->
+                        val selected = uiState.selectedTab == item.tab
+                        NavigationRailItem(
+                            selected = selected,
+                            onClick = { viewModel.selectTab(item.tab) },
+                            icon = {
+                                Icon(
+                                    imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                    contentDescription = stringResource(item.labelRes)
+                                )
+                            },
+                            label = { Text(stringResource(item.labelRes)) },
+                            modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
+                        )
+                    }
+                }
+                ParlorTabBody(
+                    viewModel = viewModel,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        } else {
+            Scaffold(
+                contentWindowInsets = WindowInsets.safeDrawing,
+                bottomBar = {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ) {
+                        parlorNavItems.forEach { item ->
+                            val selected = uiState.selectedTab == item.tab
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { viewModel.selectTab(item.tab) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                                        contentDescription = stringResource(item.labelRes)
+                                    )
+                                },
+                                label = { Text(stringResource(item.labelRes)) },
+                                modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
+                            )
+                        }
+                    }
+                }
+            ) { innerPadding ->
+                ParlorTabBody(
+                    viewModel = viewModel,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ParlorTabBody(
+    viewModel: ParlorViewModel,
+    modifier: Modifier = Modifier
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    AnimatedContent(
+        targetState = uiState.selectedTab,
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        modifier = modifier,
+        label = "parlor_tab_transition"
+    ) { tab ->
+        when (tab) {
+            ParlorTab.GALLERY -> ParlorGalleryScreen(
+                uiState = uiState,
+                onOpenPuzzleSetup = { viewModel.openPuzzleSetup(it) },
+                onDismissPuzzleSetup = { viewModel.dismissPuzzleSetup() },
+                onStartPuzzle = { artwork, size, rotation ->
+                    viewModel.startPuzzle(artwork, size, rotation)
+                },
+                onResumePuzzle = { viewModel.resumeMostRecentPuzzle() },
+                onResumeSavedPuzzle = { viewModel.resumeSavedPuzzle(it) },
+                onDeleteSavedPuzzle = { viewModel.deleteSavedPuzzle(it) },
+                onImportPhotoUri = { viewModel.importCustomPhoto(it) },
+                onDeleteCustomPhoto = { viewModel.deleteCustomPhoto(it) },
+                onSelectDefaultSize = { viewModel.setDefaultPuzzleSize(it) },
+                onToggleRotation = { viewModel.setRotationEnabled(it) },
+                onSelectMentor = { viewModel.setSelectedMentor(it) },
+                onOpenMentors = { viewModel.selectTab(ParlorTab.MENTORS) },
+                onClearImportError = { viewModel.clearImportError() }
+            )
+            ParlorTab.MENTORS -> MentorsGalleryScreen(
+                uiState = uiState,
+                onSelectMentor = { viewModel.setSelectedMentor(it) },
+                onStartWithMentor = { viewModel.startPuzzleWithMentor(it) }
+            )
+            ParlorTab.GUIDE -> PuzzlerGuideScreen(
+                onOpenGallery = { viewModel.selectTab(ParlorTab.GALLERY) }
+            )
+            ParlorTab.TABLE -> TableSettingsScreen(
+                uiState = uiState,
+                onToggleDarkMode = { viewModel.setDarkParlorMode(it) },
+                onSelectFinish = { viewModel.setTableFinish(it) },
+                onToggleHaptics = { viewModel.setHapticsEnabled(it) },
+                onToggleSfx = { viewModel.setSfxEnabled(it) },
+                onToggleMusic = { viewModel.setMusicEnabled(it) },
+                onSelectMusicTrack = { viewModel.setMusicTrack(it) },
+                onChangeMusicVolume = { viewModel.setMusicVolume(it) },
+                onToggleRotationDefault = { viewModel.setRotationEnabled(it) },
+                onToggleMentorBanner = { viewModel.setShowMentorBanner(it) }
+            )
+        }
+    }
+}
