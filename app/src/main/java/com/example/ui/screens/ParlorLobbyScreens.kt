@@ -263,7 +263,7 @@ private fun MentorAndPhotoRow(
                 // Mentor portrait: tap to choose a different mentor
                 Column(
                     modifier = Modifier
-                        .width(112.dp)
+                        .width(128.dp)
                         .fillMaxHeight()
                         .clickable(onClick = onChangeMentor)
                         .testTag("gallery_change_mentor_card")
@@ -282,14 +282,14 @@ private fun MentorAndPhotoRow(
                     )
                     Text(
                         text = mentor.displayName,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        text = "Change",
+                        text = "Change mentor",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -300,59 +300,58 @@ private fun MentorAndPhotoRow(
                     color = tableFinish.brassTrim.copy(alpha = 0.35f)
                 )
 
-                // Create Your Own Picture
-                Row(
+                // Create your own puzzle from a photo
+                Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .clickable(enabled = !isImporting, onClick = onImportClick)
-                        .testTag("import_custom_photo_card")
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
                 ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    Text(
+                        text = "Your own puzzle",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Use any photo from your gallery.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = onImportClick,
+                        enabled = !isImporting,
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .testTag("import_custom_photo_card"),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = BrassGold,
+                            contentColor = ParlorEspresso,
+                            disabledContainerColor = BrassGold.copy(alpha = 0.6f),
+                            disabledContentColor = ParlorEspresso
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
-                        Surface(
-                            color = BrassGoldContainer,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                if (isImporting) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(20.dp),
-                                        strokeWidth = 2.dp,
-                                        color = BrassGoldBright
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Rounded.AddPhotoAlternate,
-                                        contentDescription = null,
-                                        tint = BrassGoldBright,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
-                            }
+                        if (isImporting) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = ParlorEspresso
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.AddPhotoAlternate,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
+                        Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Create Your Own Picture",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Turn any photo from your gallery into a puzzle.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = if (isImporting) "Preparing…" else "Choose Photo",
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
                 }
             }
         }
