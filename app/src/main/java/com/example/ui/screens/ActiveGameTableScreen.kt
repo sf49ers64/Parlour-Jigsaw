@@ -43,6 +43,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.engine.JigsawPuzzleState
+import com.example.engine.JigsawEngine
+import com.example.engine.PieceZone
+import com.example.engine.TableBounds
 import com.example.model.MentorId
 import com.example.model.ParlorPuzzlerGuide
 import com.example.ui.boards.ActiveDragSession
@@ -98,9 +101,13 @@ fun ActiveJigsawTableScreen(
 
         val viewRect = boardMetrics.viewportRectInRoot
         val matRect = boardMetrics.matRectInViewport
-        if (boardMetrics.isValid &&
-            pieceCenterRoot.x in (viewRect.left - 24f)..(viewRect.right + 24f) &&
-            pieceCenterRoot.y in (viewRect.top - 24f)..(viewRect.bottom + 24f)
+        // Joined pieces never fall back to the tray by accident; they stay on the table edge instead
+        val draggedNow = puzzle.pieceById(currentDrag.pieceId)
+        val isJoinedGroup = draggedNow != null && draggedNow.zone == PieceZone.BOARD_LOOSE &&
+            JigsawEngine.groupMembers(puzzle, draggedNow).size > 1
+        if (boardMetrics.isValid && (isJoinedGroup ||
+            (pieceCenterRoot.x in (viewRect.left - 24f)..(viewRect.right + 24f) &&
+            pieceCenterRoot.y in (viewRect.top - 24f)..(viewRect.bottom + 24f)))
         ) {
             // Convert root piece center cleanly through the exact viewport zoom, pan, and puzzle mat bounds
             val localX = pieceCenterRoot.x - viewRect.left
@@ -119,6 +126,20 @@ fun ActiveJigsawTableScreen(
             viewModel.returnPieceToTray(currentDrag.pieceId)
         }
         dragSession = null
+    }
+
+    // Tell the game how much table space surrounds the board, so pieces can be parked there
+    LaunchedEffect(boardMetrics, puzzle.size.id) {
+        if (!boardMetrics.isValid) return@LaunchedEffect
+        val view = boardMetrics.viewportRectInRoot
+        val mat = boardMetrics.matRectInViewport
+        val halfX = 0.5f / puzzle.size.cols
+        val halfY = 0.5f / puzzle.size.rows
+        val minX = (-mat.left / mat.width + halfX).coerceAtMost(halfX)
+        val maxX = ((view.width - mat.left) / mat.width - halfX).coerceAtLeast(1f - halfX)
+        val minY = (-mat.top / mat.height + halfY).coerceAtMost(halfY)
+        val maxY = ((view.height - mat.top) / mat.height - halfY).coerceAtLeast(1f - halfY)
+        viewModel.updateTableBounds(TableBounds(minX, maxX, minY, maxY))
     }
 
     BackHandler {
@@ -423,9 +444,17 @@ fun ActiveJigsawTableScreen(
         val activeDrag = dragSession
         if (assets != null && activeDrag != null) {
             val draggedPiece = puzzle.pieceById(activeDrag.pieceId)
+            val companions = remember(draggedPiece, puzzle.pieces) {
+                if (draggedPiece == null || draggedPiece.zone != PieceZone.BOARD_LOOSE) emptyList()
+                else JigsawEngine.groupMembers(puzzle, draggedPiece)
+                    .filter { it.id != draggedPiece.id }
+                    .mapNotNull { m -> assets.pieceBitmaps[m.id]?.let { m to it } }
+            }
             FloatingDraggedPieceOverlay(
                 piece = draggedPiece,
                 bitmap = draggedPiece?.let { assets.pieceBitmaps[it.id] },
+                companions = companions,
+                gridRows = puzzle.size.rows,
                 dragSession = activeDrag,
                 overlayOriginInRoot = overlayOriginInRoot,
                 boardMetrics = boardMetrics,

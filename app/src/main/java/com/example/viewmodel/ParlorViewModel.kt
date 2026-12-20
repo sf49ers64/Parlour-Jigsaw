@@ -15,6 +15,7 @@ import com.example.data.ParlorSettings
 import com.example.data.SavedPuzzleSummary
 import com.example.engine.JigsawBitmapSlicer
 import com.example.engine.JigsawEngine
+import com.example.engine.TableBounds
 import com.example.engine.JigsawPuzzleState
 import com.example.engine.PlacementOutcome
 import com.example.engine.PuzzleSize
@@ -613,10 +614,29 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
         soundEngine.playSfx(ParlorSfx.PIECE_PICKUP)
     }
 
+    /** The table area around the board where loose pieces may rest (set by the table screen). */
+    private var tableBounds: TableBounds? = null
+
+    fun updateTableBounds(bounds: TableBounds) {
+        if (bounds == tableBounds) return
+        tableBounds = bounds
+        val session = _uiState.value.activeSession ?: return
+        val kept = JigsawEngine.keepLooseInsideBounds(session.state, bounds)
+        if (kept != session.state) {
+            _uiState.update { s ->
+                val active = s.activeSession ?: return@update s
+                s.copy(activeSession = active.copy(state = JigsawEngine.keepLooseInsideBounds(active.state, bounds)))
+            }
+            scheduleAutoSave()
+        }
+    }
+
+    private fun boundsFor(state: JigsawPuzzleState): TableBounds = tableBounds ?: JigsawEngine.boardBounds(state)
+
     fun dropPieceOnBoard(pieceId: Int, normX: Float, normY: Float) {
         val session = _uiState.value.activeSession ?: return
         if (session.state.isCompleted) return
-        val outcome = JigsawEngine.dropPieceOnBoard(session.state, pieceId, normX, normY)
+        val outcome = JigsawEngine.dropPieceOnBoard(session.state, pieceId, normX, normY, boundsFor(session.state))
         applyPlacementOutcome(outcome)
     }
 
@@ -634,7 +654,7 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
     fun rotatePiece(pieceId: Int) {
         val session = _uiState.value.activeSession ?: return
         if (session.state.isCompleted) return
-        val outcome = JigsawEngine.rotatePieceClockwise(session.state, pieceId)
+        val outcome = JigsawEngine.rotatePieceClockwise(session.state, pieceId, boundsFor(session.state))
         if (outcome !is PlacementOutcome.Snapped) {
             soundEngine.playSfx(ParlorSfx.PIECE_TAP)
         }
@@ -794,7 +814,7 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
         val mentor = _uiState.value.settings.selectedMentorId
         when (outcome) {
             is PlacementOutcome.Snapped -> {
-                viewModelScope.launch { preferencesRepository.recordPiecePlaced() }
+                viewModelScope.launch { preferencesRepository.recordPiecePlaced(outcome.lockedCount) }
                 val sfx = when {
                     outcome.justCompletedPuzzle -> ParlorSfx.VICTORY_FANFARE
                     outcome.justFinishedEdges || outcome.justReachedHalfway || (outcome.state.snapStreak > 0 && outcome.state.snapStreak % 4 == 0) ->
@@ -857,7 +877,8 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
             }
 
             is PlacementOutcome.PlacedLooseOnBoard -> {
-                soundEngine.playSfx(ParlorSfx.PIECE_TAP)
+                // Pieces joining together click like a snap; a plain drop is a soft tap
+                soundEngine.playSfx(if (outcome.joined) ParlorSfx.PIECE_SNAP else ParlorSfx.PIECE_TAP)
                 _uiState.update { s ->
                     val active = s.activeSession ?: return@update s
                     s.copy(activeSession = active.copy(state = outcome.state))

@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -627,8 +628,9 @@ fun GuideSectionCard(section: GuideSection) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Surface(
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(12.dp)
+                color = BrassGoldContainer,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.5f))
             ) {
                 Row(
                     modifier = Modifier.padding(10.dp),
@@ -638,13 +640,13 @@ fun GuideSectionCard(section: GuideSection) {
                     Icon(
                         imageVector = Icons.Rounded.Lightbulb,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
+                        tint = BrassGoldBright,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = section.tip,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        color = Color(0xFFF3E6C8)
                     )
                 }
             }
@@ -698,7 +700,9 @@ fun TableSettingsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 AllTableFinishes.chunked(2).forEach { rowFinishes ->
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min),   // both cards in a row share the taller one's height
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         rowFinishes.forEach { finish ->
@@ -706,6 +710,7 @@ fun TableSettingsScreen(
                             Card(
                                 modifier = Modifier
                                     .weight(1f)
+                                    .fillMaxHeight()
                                     .clip(RoundedCornerShape(18.dp))   // keep the press/hover highlight inside the rounded corners
                                     .clickable { onSelectFinish(finish.id) }
                                     .testTag("table_finish_${finish.id}"),
@@ -825,20 +830,14 @@ fun TableSettingsScreen(
                                 }
                             }
 
-                            FilterChip(
+                            SongChip(
+                                title = "Shuffle All 6 Songs",
                                 selected = settings.musicShuffleEnabled,
                                 onClick = { onToggleMusicShuffle(true) },
+                                icon = Icons.Rounded.Shuffle,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .testTag("music_track_shuffle"),
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Shuffle,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                },
-                                label = { Text("Shuffle All 6 Songs", maxLines = 1, softWrap = false) }
+                                    .testTag("music_track_shuffle")
                             )
 
                             ParlorMusicTrack.gameplayTracks.chunked(2).forEach { rowTracks ->
@@ -934,7 +933,13 @@ fun TableSettingsScreen(
 
 /** A song button that can grow to two lines (a FilterChip has a fixed height and cuts long names off). */
 @Composable
-private fun SongChip(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun SongChip(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null
+) {
     val shape = RoundedCornerShape(8.dp)
     Surface(
         onClick = onClick,
@@ -945,10 +950,14 @@ private fun SongChip(title: String, selected: Boolean, onClick: () -> Unit, modi
         border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = modifier.heightIn(min = 40.dp)
     ) {
-        Box(
-            contentAlignment = Alignment.CenterStart,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
         ) {
+            if (icon != null) {
+                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,

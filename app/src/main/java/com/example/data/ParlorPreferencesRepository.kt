@@ -131,9 +131,9 @@ class ParlorPreferencesRepository(private val context: Context) {
         context.parlorDataStore.edit { it[Keys.SHOW_MENTOR_BANNER] = enabled }
     }
 
-    suspend fun recordPiecePlaced() {
+    suspend fun recordPiecePlaced(count: Int = 1) {
         context.parlorDataStore.edit { prefs ->
-            prefs[Keys.TOTAL_PIECES_PLACED] = (prefs[Keys.TOTAL_PIECES_PLACED] ?: 0) + 1
+            prefs[Keys.TOTAL_PIECES_PLACED] = (prefs[Keys.TOTAL_PIECES_PLACED] ?: 0) + count
         }
     }
 

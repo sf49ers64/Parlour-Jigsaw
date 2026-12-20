@@ -54,6 +54,7 @@ import com.example.R
 import com.example.engine.JigsawBitmapSlicer
 import com.example.engine.JigsawPiece
 import com.example.engine.JigsawPuzzleState
+import com.example.engine.PieceZone
 import com.example.engine.SlicedPuzzleAssets
 import com.example.ui.theme.*
 import kotlin.math.abs
@@ -600,8 +601,13 @@ fun JigsawBoardWorkspace(
 
                     // 4. Loose pieces resting on the board workspace (excluding currently dragged piece)
                     val ringStroke = (cellW * 0.07f).coerceIn(1.8f, 4f)
+                    // The dragged piece and everything joined to it are drawn by the floating overlay
+                    val draggedGroup = currentDraggingId?.let { id ->
+                        state.pieceById(id)?.takeIf { it.zone == PieceZone.BOARD_LOOSE }?.group
+                    }
                     for (piece in state.looseBoardPieces) {
                         if (piece.id == currentDraggingId) continue
+                        if (draggedGroup != null && piece.group == draggedGroup) continue
                         val bmp = assets.pieceBitmaps[piece.id] ?: continue
                         val cx = matLeft + piece.boardX * boardW
                         val cy = matTop + piece.boardY * boardH
@@ -1076,6 +1082,9 @@ fun computeDraggedPieceCenterRoot(
 fun FloatingDraggedPieceOverlay(
     piece: JigsawPiece?,
     bitmap: ImageBitmap?,
+    /** Other pieces joined to [piece] that travel with it, with their bitmaps. */
+    companions: List<Pair<JigsawPiece, ImageBitmap>> = emptyList(),
+    gridRows: Int = 1,
     dragSession: ActiveDragSession?,
     overlayOriginInRoot: Offset,
     boardMetrics: BoardViewportMetrics,
@@ -1115,9 +1124,29 @@ fun FloatingDraggedPieceOverlay(
     val centerLocal = centerRoot - overlayOriginInRoot
 
     Canvas(modifier = modifier.fillMaxSize()) {
+        val cellPx = drawSizePx / JigsawBitmapSlicer.PIECE_OVERFLOW_SCALE
+        fun companionCenter(other: JigsawPiece) = Offset(
+            centerLocal.x + (other.boardX - piece.boardX) * gridCols * cellPx,
+            centerLocal.y + (other.boardY - piece.boardY) * gridRows * cellPx
+        )
+        for ((other, _) in companions) {
+            drawCircle(
+                color = Color.Black.copy(alpha = 0.22f),
+                radius = cellPx * 0.48f,
+                center = companionCenter(other) + Offset(5f, 8f)
+            )
+        }
+        for ((other, otherBitmap) in companions) {
+            drawCenteredPieceBitmap(
+                bitmap = otherBitmap,
+                center = companionCenter(other),
+                drawSizePx = drawSizePx,
+                rotationDegrees = other.rotationDegrees
+            )
+        }
         drawCircle(
             color = Color.Black.copy(alpha = 0.28f),
-            radius = (drawSizePx / JigsawBitmapSlicer.PIECE_OVERFLOW_SCALE) * 0.48f,
+            radius = cellPx * 0.48f,
             center = Offset(centerLocal.x + 5f, centerLocal.y + 8f)
         )
         drawCenteredPieceBitmap(

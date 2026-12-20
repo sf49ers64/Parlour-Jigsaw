@@ -606,7 +606,7 @@ object ParlorPuzzlerGuide {
     val sections: List<GuideSection> = listOf(
         GuideSection(
             title = "Dragging & Placing Pieces",
-            summary = "Scroll horizontally across the velvet piece tray at the bottom, then press and hold any piece briefly until it lifts to drag it onto the baize board. You can also tap a piece in the tray to select it and tap anywhere on the board to place it.",
+            summary = "Scroll horizontally across the velvet piece tray at the bottom, then press and hold any piece briefly until it lifts to drag it onto the baize board. You can also tap a piece in the tray to select it and tap anywhere on the board to place it. Park pieces in the open space above and below the board, and fit matching pieces together anywhere: joined pieces move, turn and lock in as one.",
             tip = "Drop pieces near their matching slot and they'll snap cleanly into place with a warm wooden click."
         ),
         GuideSection(

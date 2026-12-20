@@ -70,6 +70,14 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.9
+
+- **Piece storage:** the open table space above and below the board now holds pieces, so you can sort and park them off the puzzle.
+- **Join pieces anywhere:** drop a piece next to its matching neighbour (turned the same way) and they click together, even away from their spot. Joined pieces move, turn and lock in as one; sending them back to the tray separates them. Saves keep joined pieces, and older saves still load.
+- The **Shuffle All 6 Songs** highlight now fills the whole button.
+- The table finish cards in each row are the same height, so Walnut Study lines up with Admiralty Navy.
+- The tip boxes on the Guide page are now gold to match the rest of the app.
+
 ## What's new in 9.8
 
 - The Evening Parlour Lighting option is gone: the app always uses its warm dark parlour look.

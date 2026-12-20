@@ -28,7 +28,7 @@ data class SavedPuzzleSummary(
 
 /**
  * Full persisted snapshot of an active jigsaw puzzle session, including every piece's
- * interlocking tab geometry, placement zone, coordinates, rotation, and tray order.
+ * interlocking tab geometry, placement zone, coordinates, rotation, group, and tray order.
  */
 data class SavedPuzzleSnapshot(
     val summary: SavedPuzzleSummary,
@@ -92,7 +92,8 @@ object JigsawSaveCodec {
                 .append(p.boardX).append(',')
                 .append(p.boardY).append(',')
                 .append(p.rotationSteps).append(',')
-                .append(p.zIndex)
+                .append(p.zIndex).append(',')
+                .append(p.groupId)
         }
         sb.append('\n')
         return sb.toString()
@@ -179,7 +180,9 @@ object JigsawSaveCodec {
                     boardX = parts[8].toFloat(),
                     boardY = parts[9].toFloat(),
                     rotationSteps = parts[10].toInt() and 3,
-                    zIndex = parts[11].toInt()
+                    zIndex = parts[11].toInt(),
+                    // Saves from before pieces could be joined have no group field
+                    groupId = parts.getOrNull(12)?.toIntOrNull() ?: -1
                 )
             }
 
