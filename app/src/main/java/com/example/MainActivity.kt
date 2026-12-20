@@ -1,5 +1,8 @@
 package com.example
 
+import com.example.ui.theme.BrassGold
+import com.example.ui.theme.BrassGoldBright
+import com.example.ui.theme.BrassGoldContainer
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
@@ -153,6 +156,11 @@ private fun ParlorHallScaffold(
                                 )
                             },
                             label = { Text(stringResource(item.labelRes)) },
+                            colors = NavigationRailItemDefaults.colors(
+                                indicatorColor = BrassGoldContainer,
+                                selectedIconColor = BrassGoldBright,
+                                selectedTextColor = BrassGold
+                            ),
                             modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
                         )
                     }
@@ -232,6 +240,11 @@ private fun ParlorHallScaffold(
                                     )
                                 },
                                 label = { Text(stringResource(item.labelRes)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = BrassGoldContainer,
+                                    selectedIconColor = BrassGoldBright,
+                                    selectedTextColor = BrassGold
+                                ),
                                 modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
                             )
                         }

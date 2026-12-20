@@ -74,7 +74,7 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 
 - The Quick Puzzle button is gone from the banner, leaving just the title. Saved puzzles resume from the In Progress shelf.
 - Your mentor and a gold **Choose Photo** button now share one box under the banner, and long mentor names like Capt. Redbeard show in full.
-- The **Puzzle Together** buttons on the Mentors page stay on one line and use the same gold style.
+- The **Puzzle Together** buttons on the Mentors page stay on one line and use the same gold style, and the selected tab in the bottom bar is highlighted in gold instead of green.
 
 ## What's new in 9.2
 
