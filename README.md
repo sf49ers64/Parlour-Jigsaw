@@ -70,6 +70,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.6
+
+- A new main-menu banner: the parlour table now holds a jigsaw in progress, with loose pieces, the puzzle box lid and a stack of puzzle boxes, instead of chess, checkers and Go.
+
 ## What's new in 9.5
 
 - The banner now shows just the Parlour - Jigsaw title along the bottom of the picture.
