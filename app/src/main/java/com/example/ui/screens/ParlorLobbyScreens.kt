@@ -100,12 +100,7 @@ fun ParlorGalleryScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             item(span = { GridItemSpan(columns) }) {
-                ParlorHeroBanner(
-                    selectedMentor = uiState.settings.selectedMentorId,
-                    activeSession = uiState.activeSession,
-                    latestSaved = uiState.savedPuzzles.firstOrNull(),
-                    completedCount = uiState.settings.completedPuzzlesCount
-                )
+                ParlorHeroBanner()
             }
 
             // Saved In-Progress Puzzles Shelf
@@ -191,12 +186,47 @@ fun ParlorGalleryScreen(
 
             // Curated collection header
             item(span = { GridItemSpan(columns) }) {
-                Text(
-                    text = stringResource(R.string.choose_puzzle_heading),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.choose_puzzle_heading),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    val solved = uiState.settings.completedPuzzlesCount
+                    if (solved > 0) {
+                        Surface(
+                            color = BrassGoldContainer,
+                            shape = RoundedCornerShape(50),
+                            border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.5f)),
+                            modifier = Modifier.padding(start = 8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.EmojiEvents,
+                                    contentDescription = null,
+                                    tint = BrassGoldBright,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = "$solved Solved",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = BrassGoldBright
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             items(CuratedPuzzles.all, key = { it.id }) { puzzle ->

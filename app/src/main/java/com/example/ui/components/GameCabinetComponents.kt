@@ -119,15 +119,9 @@ private fun CuratedThumbnailImage(
 
 @Composable
 fun ParlorHeroBanner(
-    selectedMentor: MentorId,
-    activeSession: ActivePuzzleSession?,
-    latestSaved: SavedPuzzleSummary?,
-    completedCount: Int,
     modifier: Modifier = Modifier
 ) {
     val tableFinish = LocalTableFinish.current
-    val hasInProgress = activeSession != null && !activeSession.state.isCompleted
-    val hasResumable = hasInProgress || latestSaved != null
 
     Card(
         modifier = modifier
@@ -162,71 +156,14 @@ fun ParlorHeroBanner(
                     )
             )
 
-            Column(
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                color = WarmIvory,
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Keeps the solved count pinned to the right
-                    Spacer(Modifier.width(0.dp))
-
-                    if (completedCount > 0) {
-                        Surface(
-                            color = Color(0xCC241914),
-                            shape = RoundedCornerShape(50),
-                            border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.5f))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.EmojiEvents,
-                                    contentDescription = null,
-                                    tint = BrassGoldBright,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Text(
-                                    text = "$completedCount Solved",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = BrassGoldBright
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = WarmIvory
-                        )
-                        Text(
-                            text = when {
-                                hasInProgress && activeSession != null ->
-                                    "In progress: ${activeSession.artwork.title} (${activeSession.state.lockedCount}/${activeSession.state.totalPieces} pcs)"
-                                latestSaved != null ->
-                                    "Saved: ${latestSaved.artworkTitle} (${latestSaved.lockedCount}/${latestSaved.totalPieces} pcs)"
-                                else ->
-                                    "Mentor at your table: ${selectedMentor.displayName}"
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = WarmSand,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
+                    .align(Alignment.BottomStart)
+                    .padding(18.dp)
+            )
         }
     }
 }
