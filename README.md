@@ -70,11 +70,15 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.4
+
+- The selected tab in the bottom bar is highlighted in gold instead of green, to match the rest of the app.
+
 ## What's new in 9.3
 
 - The Quick Puzzle button is gone from the banner, leaving just the title. Saved puzzles resume from the In Progress shelf.
 - Your mentor and a gold **Choose Photo** button now share one box under the banner, and long mentor names like Capt. Redbeard show in full.
-- The **Puzzle Together** buttons on the Mentors page stay on one line and use the same gold style, and the selected tab in the bottom bar is highlighted in gold instead of green.
+- The **Puzzle Together** buttons on the Mentors page stay on one line and use the same gold style.
 
 ## What's new in 9.2
 
