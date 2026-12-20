@@ -70,10 +70,16 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.3
+
+- The Quick Puzzle button is gone from the banner, leaving just the title. Saved puzzles resume from the In Progress shelf.
+- Your mentor and a gold **Choose Photo** button now share one box under the banner, and long mentor names like Capt. Redbeard show in full.
+- The **Puzzle Together** buttons on the Mentors page stay on one line and use the same gold style.
+
 ## What's new in 9.2
 
 - The full Parlour soundtrack, shared with Parlour - Solitaire: the Grand Parlour Overture on the menus and six gameplay songs that shuffle, or pin one to loop.
-- A cleaner main menu: the banner is just the title, your mentor and a Choose Photo button for making your own puzzle share one box beneath it, and the Quick Puzzle button, cut-size strip, artwork count and category labels are gone. You still pick the piece count when you start a puzzle, and saved puzzles resume from the In Progress shelf.
+- A cleaner main menu: the cut-size strip, artwork count and category labels are gone. You still pick the piece count when you start a puzzle.
 - The bottom bar slides away while you scroll and comes back when you scroll up.
 
 ## What's new in 9.1

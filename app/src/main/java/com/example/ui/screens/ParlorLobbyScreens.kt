@@ -494,17 +494,33 @@ fun MentorsGalleryScreen(
                         Text(
                             text = "Favorite: ${favoritePuzzle?.title ?: "Sunflower Cottage"}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 12.dp)
                         )
-                        FilledTonalButton(
+                        Button(
                             onClick = { onStartWithMentor(mentor) },
                             modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("puzzle_with_mentor_${mentor.id}")
+                                .heightIn(min = 44.dp)
+                                .testTag("puzzle_with_mentor_${mentor.id}"),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = BrassGold,
+                                contentColor = ParlorEspresso
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Icon(Icons.Rounded.Extension, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Puzzle Together")
+                            Text(
+                                text = "Puzzle Together",
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                     }
                 }
