@@ -64,7 +64,6 @@ fun ParlorGalleryScreen(
     onOpenPuzzleSetup: (PuzzleArtwork) -> Unit,
     onDismissPuzzleSetup: () -> Unit,
     onStartPuzzle: (PuzzleArtwork, PuzzleSize, Boolean) -> Unit,
-    onResumePuzzle: () -> Unit,
     onResumeSavedPuzzle: (SavedPuzzleSummary) -> Unit,
     onDeleteSavedPuzzle: (String) -> Unit,
     onImportPhotoUri: (Uri) -> Unit,
@@ -321,7 +320,8 @@ private fun MentorAndPhotoRow(
                     Text(
                         text = "Change mentor",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center
                     )
                 }
 
@@ -335,7 +335,7 @@ private fun MentorAndPhotoRow(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .padding(16.dp),
+                        .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
                 ) {
                     Text(
@@ -352,6 +352,7 @@ private fun MentorAndPhotoRow(
                         onClick = onImportClick,
                         enabled = !isImporting,
                         modifier = Modifier
+                            .fillMaxWidth()
                             .heightIn(min = 44.dp)
                             .testTag("import_custom_photo_card"),
                         colors = ButtonDefaults.buttonColors(
@@ -361,7 +362,7 @@ private fun MentorAndPhotoRow(
                             disabledContentColor = ParlorEspresso
                         ),
                         shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                     ) {
                         if (isImporting) {
                             CircularProgressIndicator(
@@ -379,7 +380,9 @@ private fun MentorAndPhotoRow(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = if (isImporting) "Preparing…" else "Choose Photo",
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -516,42 +519,32 @@ fun MentorsGalleryScreen(
                         )
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Text(
+                        text = "Favorite: ${favoritePuzzle?.title ?: "Sunflower Cottage"}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(
+                        onClick = { onStartWithMentor(mentor) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp)
+                            .testTag("puzzle_with_mentor_${mentor.id}"),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = BrassGold,
+                            contentColor = ParlorEspresso
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                     ) {
+                        Icon(Icons.Rounded.Extension, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Favorite: ${favoritePuzzle?.title ?: "Sunflower Cottage"}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 12.dp)
+                            text = "Puzzle Together",
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            softWrap = false
                         )
-                        Button(
-                            onClick = { onStartWithMentor(mentor) },
-                            modifier = Modifier
-                                .heightIn(min = 44.dp)
-                                .testTag("puzzle_with_mentor_${mentor.id}"),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = BrassGold,
-                                contentColor = ParlorEspresso
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-                        ) {
-                            Icon(Icons.Rounded.Extension, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = "Puzzle Together",
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
                     }
                 }
             }

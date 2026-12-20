@@ -70,6 +70,13 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.7
+
+- With larger text sizes, the **Choose Photo** button stays on one line and "Change mentor" sits centred under the portrait.
+- On the Mentors page, each mentor's favourite puzzle shows in full, above a full-width **Puzzle Together** button.
+- In light mode, the selected tab's label in the bottom bar is easier to read.
+- Removed leftover code from features taken out earlier (Quick Puzzle, cut-size picker, picture categories).
+
 ## What's new in 9.6
 
 - A new main-menu banner: the parlour table now holds a jigsaw in progress, with loose pieces, the puzzle box lid and a stack of puzzle boxes, instead of chess, checkers and Go.

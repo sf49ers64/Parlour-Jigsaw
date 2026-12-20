@@ -7,14 +7,12 @@ sealed interface PuzzleArtwork {
     val id: String
     val title: String
     val subtitle: String
-    val category: String
 }
 
 data class CuratedPuzzle(
     override val id: String,
     override val title: String,
     override val subtitle: String,
-    override val category: String,
     @DrawableRes val drawableRes: Int,
     val recommendedMentor: MentorId
 ) : PuzzleArtwork
@@ -26,7 +24,6 @@ data class CustomPuzzle(
     val addedAtMillis: Long
 ) : PuzzleArtwork {
     override val subtitle: String = "Personal Photo"
-    override val category: String = "Custom Import"
 }
 
 enum class MentorId(
@@ -237,29 +234,12 @@ enum class MentorId(
 }
 
 object CuratedPuzzles {
-    const val CATEGORY_TRAVEL = "Travel & Cities"
-    const val CATEGORY_NATURE = "Nature & Seasons"
-    const val CATEGORY_WILDLIFE = "Wildlife & Sea"
-    const val CATEGORY_INTERIORS = "Cozy Interiors"
-    const val CATEGORY_GARDENS = "Gardens & Countryside"
-    const val CATEGORY_MARITIME_SKY = "Maritime & Sky"
-
-    val categories: List<String> = listOf(
-        CATEGORY_TRAVEL,
-        CATEGORY_NATURE,
-        CATEGORY_WILDLIFE,
-        CATEGORY_INTERIORS,
-        CATEGORY_GARDENS,
-        CATEGORY_MARITIME_SKY
-    )
-
     val all: List<CuratedPuzzle> = listOf(
         // Original 10 Parlor Classics (IDs preserved for save compatibility)
         CuratedPuzzle(
             id = "sunflower_cottage",
             title = "Sunflower Cottage",
             subtitle = "Blue shutters & summer blooms",
-            category = CATEGORY_GARDENS,
             drawableRes = R.drawable.img_puzzle_sunflower_cottage_1797244522508,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -267,7 +247,6 @@ object CuratedPuzzles {
             id = "harbor_beacon",
             title = "Harbor Beacon",
             subtitle = "Golden sunset sailboats & lighthouse",
-            category = CATEGORY_MARITIME_SKY,
             drawableRes = R.drawable.img_puzzle_harbor_lighthouse_1797244522028,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -275,7 +254,6 @@ object CuratedPuzzles {
             id = "botanical_conservatory",
             title = "Glass Conservatory",
             subtitle = "Victorian ferns, orchids & stained glass",
-            category = CATEGORY_GARDENS,
             drawableRes = R.drawable.img_puzzle_conservatory_1797244519366,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -283,7 +261,6 @@ object CuratedPuzzles {
             id = "fireside_study",
             title = "Fireside Study",
             subtitle = "Mahogany shelves, autumn glow & tabby cat",
-            category = CATEGORY_INTERIORS,
             drawableRes = R.drawable.img_puzzle_autumn_library_1797244521229,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -291,7 +268,6 @@ object CuratedPuzzles {
             id = "grand_parlor",
             title = "The Grand Parlour",
             subtitle = "Heirloom mahogany tabletop classic",
-            category = CATEGORY_INTERIORS,
             drawableRes = R.drawable.img_parlor_hero_1797222826661,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -299,7 +275,6 @@ object CuratedPuzzles {
             id = "alpine_express",
             title = "Alpine Steam Express",
             subtitle = "Crimson locomotive across a Swiss viaduct",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_puzzle_alpine_express_1797247997234,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -307,7 +282,6 @@ object CuratedPuzzles {
             id = "venice_canal",
             title = "Venetian Twilight",
             subtitle = "Lantern-lit palazzos & drifting gondolas",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_puzzle_venice_canal_1797247998491,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -315,7 +289,6 @@ object CuratedPuzzles {
             id = "japanese_garden",
             title = "Kyoto Blossom Bridge",
             subtitle = "Cherry blossoms, koi pond & pagoda",
-            category = CATEGORY_GARDENS,
             drawableRes = R.drawable.img_puzzle_japanese_garden_1797247998991,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -323,7 +296,6 @@ object CuratedPuzzles {
             id = "sailing_galleon",
             title = "Clipper at Dawn",
             subtitle = "Tall ship cutting through sunrise waves",
-            category = CATEGORY_MARITIME_SKY,
             drawableRes = R.drawable.img_puzzle_sailing_galleon_1797248000570,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -331,7 +303,6 @@ object CuratedPuzzles {
             id = "paris_bookshop",
             title = "Montmartre Bookshop",
             subtitle = "Autumn café, antique books & cobblestones",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_puzzle_paris_bookshop_1797248000623,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -340,7 +311,6 @@ object CuratedPuzzles {
             id = "amalfi_cliffside",
             title = "Amalfi Lemon Coast",
             subtitle = "Pastel cliffside villas & turquoise sea",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_amalfi_cliffside_1797296579953,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -348,7 +318,6 @@ object CuratedPuzzles {
             id = "prague_bridge",
             title = "Prague Lantern Bridge",
             subtitle = "Dusk spires & warm riverfront lamps",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_prague_bridge_1797296583129,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -356,7 +325,6 @@ object CuratedPuzzles {
             id = "santorini_sunset",
             title = "Santorini Sunset",
             subtitle = "Cobalt domes & golden Aegean horizon",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_santorini_sunset_1797296606094,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -364,7 +332,6 @@ object CuratedPuzzles {
             id = "tuscany_vineyard",
             title = "Tuscan Villa Hills",
             subtitle = "Cypress lane, vineyards & warm dusk",
-            category = CATEGORY_GARDENS,
             drawableRes = R.drawable.img_tuscany_vineyard_1797296606519,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -372,7 +339,6 @@ object CuratedPuzzles {
             id = "scottish_castle",
             title = "Highland Loch Castle",
             subtitle = "Stone fortress, heather & misty peaks",
-            category = CATEGORY_NATURE,
             drawableRes = R.drawable.img_scottish_castle_1797296607537,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -380,7 +346,6 @@ object CuratedPuzzles {
             id = "moroccan_courtyard",
             title = "Marrakech Courtyard",
             subtitle = "Zellige tilework, brass lamps & orange trees",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_moroccan_courtyard_1797296607797,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -388,7 +353,6 @@ object CuratedPuzzles {
             id = "swiss_chalet",
             title = "Lauterbrunnen Valley",
             subtitle = "Timber chalets, wildflowers & alpine falls",
-            category = CATEGORY_NATURE,
             drawableRes = R.drawable.img_swiss_chalet_1797296609050,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -396,7 +360,6 @@ object CuratedPuzzles {
             id = "holland_windmills",
             title = "Tulip Windmill Canal",
             subtitle = "Ribbon tulip fields & historic Dutch mills",
-            category = CATEGORY_GARDENS,
             drawableRes = R.drawable.img_holland_windmills_1797296609759,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -405,7 +368,6 @@ object CuratedPuzzles {
             id = "aurora_cabin",
             title = "Northern Lights Cabin",
             subtitle = "Emerald aurora over a snowy timber lodge",
-            category = CATEGORY_NATURE,
             drawableRes = R.drawable.img_aurora_cabin_1797296667472,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -413,7 +375,6 @@ object CuratedPuzzles {
             id = "redwood_waterfall",
             title = "Redwood Falls",
             subtitle = "Sunbeams, mossy cascade & forest ferns",
-            category = CATEGORY_NATURE,
             drawableRes = R.drawable.img_redwood_waterfall_1797296668518,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -421,7 +382,6 @@ object CuratedPuzzles {
             id = "lavender_provence",
             title = "Provence Lavender",
             subtitle = "Sunrise farmhouse & sweeping violet rows",
-            category = CATEGORY_GARDENS,
             drawableRes = R.drawable.img_lavender_provence_1797296668170,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -429,7 +389,6 @@ object CuratedPuzzles {
             id = "autumn_covered",
             title = "Autumn Covered Bridge",
             subtitle = "Crimson maples over a New England brook",
-            category = CATEGORY_NATURE,
             drawableRes = R.drawable.img_autumn_covered_1797296668530,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -437,7 +396,6 @@ object CuratedPuzzles {
             id = "desert_canyon",
             title = "Red Rock Canyon",
             subtitle = "Terracotta spires, turquoise river & cacti",
-            category = CATEGORY_NATURE,
             drawableRes = R.drawable.img_desert_canyon_1797296669703,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -445,7 +403,6 @@ object CuratedPuzzles {
             id = "misty_fjord",
             title = "Norwegian Fjord",
             subtitle = "Silver waterfalls, sapphire water & boathouse",
-            category = CATEGORY_NATURE,
             drawableRes = R.drawable.img_misty_fjord_1797296670536,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -453,7 +410,6 @@ object CuratedPuzzles {
             id = "cherry_temple",
             title = "Blossom Hill Pagoda",
             subtitle = "Vermilion temple framed in spring sakura",
-            category = CATEGORY_NATURE,
             drawableRes = R.drawable.img_cherry_temple_1797296669076,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -461,7 +417,6 @@ object CuratedPuzzles {
             id = "sunlit_orchard",
             title = "Heritage Apple Orchard",
             subtitle = "Harvest baskets beside a mossy stone wall",
-            category = CATEGORY_GARDENS,
             drawableRes = R.drawable.img_sunlit_orchard_1797296673032,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -470,7 +425,6 @@ object CuratedPuzzles {
             id = "coral_reef",
             title = "Sunlit Coral Reef",
             subtitle = "Sea turtles, clownfish & turquoise beams",
-            category = CATEGORY_WILDLIFE,
             drawableRes = R.drawable.img_coral_reef_1797296696089,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -478,7 +432,6 @@ object CuratedPuzzles {
             id = "peacock_garden",
             title = "Estate Peacock",
             subtitle = "Jeweled plumes, climbing roses & wisteria",
-            category = CATEGORY_WILDLIFE,
             drawableRes = R.drawable.img_peacock_garden_1797296697770,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -486,7 +439,6 @@ object CuratedPuzzles {
             id = "fox_meadow",
             title = "Woodland Red Fox",
             subtitle = "Silver birches, poppies & darting bluebirds",
-            category = CATEGORY_WILDLIFE,
             drawableRes = R.drawable.img_fox_meadow_1797296696575,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -494,7 +446,6 @@ object CuratedPuzzles {
             id = "owl_library",
             title = "Scholar's Barn Owl",
             subtitle = "Brass armillary globe & starlit study window",
-            category = CATEGORY_WILDLIFE,
             drawableRes = R.drawable.img_owl_library_1797296699032,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -502,7 +453,6 @@ object CuratedPuzzles {
             id = "butterfly_meadow",
             title = "Butterfly Meadow",
             subtitle = "Morphos, monarchs & late-summer blooms",
-            category = CATEGORY_WILDLIFE,
             drawableRes = R.drawable.img_butterfly_meadow_1797296698203,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -510,7 +460,6 @@ object CuratedPuzzles {
             id = "koi_lotus",
             title = "Koi & Lotus Pond",
             subtitle = "Scarlet koi gliding under pink lotus petals",
-            category = CATEGORY_WILDLIFE,
             drawableRes = R.drawable.img_koi_lotus_1797296699682,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -518,7 +467,6 @@ object CuratedPuzzles {
             id = "puffin_cliffs",
             title = "Puffin Sea Cliffs",
             subtitle = "Atlantic puffins, sea thrift & basalt stacks",
-            category = CATEGORY_WILDLIFE,
             drawableRes = R.drawable.img_puffin_cliffs_1797296701038,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -526,7 +474,6 @@ object CuratedPuzzles {
             id = "safari_acacia",
             title = "Savanna Sunset",
             subtitle = "Elephants, giraffes & glowing crimson sky",
-            category = CATEGORY_WILDLIFE,
             drawableRes = R.drawable.img_safari_acacia_1797296700050,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -535,7 +482,6 @@ object CuratedPuzzles {
             id = "bakery_window",
             title = "Twilight Patisserie",
             subtitle = "Warm croissants, macarons & cobblestone lane",
-            category = CATEGORY_INTERIORS,
             drawableRes = R.drawable.img_bakery_window_1797296722862,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -543,7 +489,6 @@ object CuratedPuzzles {
             id = "teatime_parlor",
             title = "Afternoon Tea Parlour",
             subtitle = "Cobalt porcelain, hydrangeas & berry scones",
-            category = CATEGORY_INTERIORS,
             drawableRes = R.drawable.img_teatime_parlor_1797296722513,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -551,7 +496,6 @@ object CuratedPuzzles {
             id = "antique_clockshop",
             title = "Clockmaker's Shop",
             subtitle = "Carved pendulums, brass gears & stained lamps",
-            category = CATEGORY_INTERIORS,
             drawableRes = R.drawable.img_antique_clockshop_1797296724548,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -559,7 +503,6 @@ object CuratedPuzzles {
             id = "greenhouse_orchids",
             title = "Orchid Potting Bench",
             subtitle = "Jewel orchids, terracotta pots & brass cans",
-            category = CATEGORY_INTERIORS,
             drawableRes = R.drawable.img_greenhouse_orchids_1797296724991,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -567,7 +510,6 @@ object CuratedPuzzles {
             id = "violin_atelier",
             title = "Cremona Violin Atelier",
             subtitle = "Honey-varnished strings & sunlit luthier bench",
-            category = CATEGORY_INTERIORS,
             drawableRes = R.drawable.img_violin_atelier_1797296725773,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -575,7 +517,6 @@ object CuratedPuzzles {
             id = "vintage_train",
             title = "Alpine Dining Car",
             subtitle = "Crimson velvet booths & twilight peaks outside",
-            category = CATEGORY_INTERIORS,
             drawableRes = R.drawable.img_vintage_train_1797296726431,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -583,7 +524,6 @@ object CuratedPuzzles {
             id = "quilt_parlor",
             title = "Sunlit Quilting Room",
             subtitle = "Star-pattern quilts, rainbow bolts & tabby cat",
-            category = CATEGORY_INTERIORS,
             drawableRes = R.drawable.img_quilt_parlor_1797296724184,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -591,7 +531,6 @@ object CuratedPuzzles {
             id = "spice_market",
             title = "Mediterranean Spice Stall",
             subtitle = "Saffron mounds, turquoise bowls & brass lamps",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_spice_market_1797296726612,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -600,7 +539,6 @@ object CuratedPuzzles {
             id = "balloon_valley",
             title = "Cappadocia Dawn",
             subtitle = "Patterned hot air balloons over golden spires",
-            category = CATEGORY_MARITIME_SKY,
             drawableRes = R.drawable.img_balloon_valley_1797296748697,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -608,7 +546,6 @@ object CuratedPuzzles {
             id = "lantern_harbor",
             title = "Sky Lantern Harbor",
             subtitle = "Glowing paper lanterns & twilight river bridge",
-            category = CATEGORY_MARITIME_SKY,
             drawableRes = R.drawable.img_lantern_harbor_1797296747352,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -616,7 +553,6 @@ object CuratedPuzzles {
             id = "carousel_twilight",
             title = "Twilight Carousel",
             subtitle = "Gilded steeds & golden reflections on stone",
-            category = CATEGORY_MARITIME_SKY,
             drawableRes = R.drawable.img_carousel_twilight_1797296749401,
             recommendedMentor = MentorId.DUCHESS
         ),
@@ -624,7 +560,6 @@ object CuratedPuzzles {
             id = "observatory_dome",
             title = "Starlight Observatory",
             subtitle = "Brass refractor telescope & Milky Way sky",
-            category = CATEGORY_MARITIME_SKY,
             drawableRes = R.drawable.img_observatory_dome_1797296749132,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -632,7 +567,6 @@ object CuratedPuzzles {
             id = "fishing_harbor",
             title = "Lobster Wharf Harbor",
             subtitle = "Colorful boats, buoys & New England gulls",
-            category = CATEGORY_MARITIME_SKY,
             drawableRes = R.drawable.img_fishing_harbor_1797296751341,
             recommendedMentor = MentorId.CAPTAIN
         ),
@@ -640,7 +574,6 @@ object CuratedPuzzles {
             id = "winter_village",
             title = "Alpine Winter Square",
             subtitle = "Horse-drawn sleigh, sparkling tree & snow",
-            category = CATEGORY_NATURE,
             drawableRes = R.drawable.img_winter_village_1797296751771,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -648,7 +581,6 @@ object CuratedPuzzles {
             id = "stained_cathedral",
             title = "Rose Window Cathedral",
             subtitle = "Jewel-toned sunbeams across Gothic arches",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_stained_cathedral_1797296752488,
             recommendedMentor = MentorId.PROFESSOR
         ),
@@ -656,7 +588,6 @@ object CuratedPuzzles {
             id = "flower_barge",
             title = "Amsterdam Flower Barge",
             subtitle = "Canal bridge, tulips & historic brick gables",
-            category = CATEGORY_TRAVEL,
             drawableRes = R.drawable.img_flower_barge_1797296752094,
             recommendedMentor = MentorId.DUCHESS
         )

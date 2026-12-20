@@ -154,10 +154,6 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun setDefaultPuzzleSize(size: PuzzleSize) {
-        viewModelScope.launch { preferencesRepository.setDefaultPuzzleSize(size) }
-    }
-
     fun setRotationEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setRotationEnabled(enabled) }
     }
@@ -346,17 +342,6 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun resumeMostRecentPuzzle() {
-        val ui = _uiState.value
-        val active = ui.activeSession
-        if (active != null && !active.state.isCompleted) {
-            resumeCurrentPuzzle()
-            return
-        }
-        val mostRecent = ui.savedPuzzles.firstOrNull() ?: return
-        resumeSavedPuzzle(mostRecent)
-    }
-
     fun resumeSavedPuzzle(summary: SavedPuzzleSummary) {
         val ui = _uiState.value
         val active = ui.activeSession
@@ -517,13 +502,6 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun dismissPuzzleSetup() {
         _uiState.update { it.copy(pendingSetupArtwork = null) }
-    }
-
-    fun resumeCurrentPuzzle() {
-        if (_uiState.value.activeSession != null) {
-            _uiState.update { it.copy(isOnPuzzleTable = true) }
-            startTimerIfActive()
-        }
     }
 
     fun startPuzzleWithMentor(mentor: MentorId) {

@@ -8,9 +8,6 @@ import android.media.MediaPlayer
 import androidx.annotation.RawRes
 import com.example.R
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.*
 
 enum class ParlorSfx {
@@ -136,9 +133,6 @@ class ParlorSoundEngine(context: Context) {
     @Volatile
     private var appInForeground: Boolean = true
 
-    private val _nowPlayingTrack = MutableStateFlow(ParlorMusicTrack.GRAND_OVERTURE)
-    val nowPlayingTrack: StateFlow<ParlorMusicTrack> = _nowPlayingTrack.asStateFlow()
-
     private val shuffleQueue = ArrayDeque<ParlorMusicTrack>()
     private var lastGameplayTrack: ParlorMusicTrack? = null
     private var activeTrack: ParlorMusicTrack? = null
@@ -219,11 +213,6 @@ class ParlorSoundEngine(context: Context) {
         if (sceneChanged || (scene == ParlorMusicScene.GAMEPLAY && pickFreshGameplayTrack && shuffleEnabled)) {
             music { startMusicForCurrentScene(forceNextShuffle = true) }
         }
-    }
-
-    fun skipToNextGameplayTrack() {
-        if (currentScene != ParlorMusicScene.GAMEPLAY || !musicEnabled || !appInForeground) return
-        music { startMusicForCurrentScene(forceNextShuffle = true) }
     }
 
     fun onForegroundChanged(inForeground: Boolean) {
@@ -359,7 +348,6 @@ class ParlorSoundEngine(context: Context) {
             if (prepared) {
                 mediaPlayer = player
                 activeTrack = track
-                _nowPlayingTrack.value = track
             } else {
                 runCatching { player.release() }
             }

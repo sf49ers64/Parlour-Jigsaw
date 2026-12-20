@@ -125,6 +125,9 @@ fun ParlorJigsawApp(
     }
 }
 
+/** Deep antique gold: readable on the light parlour's cream bar (the bright gold is for the dark theme). */
+private val ParlorLightSelectedLabel = androidx.compose.ui.graphics.Color(0xFF6B4A0C)
+
 @Composable
 private fun ParlorHallScaffold(
     viewModel: ParlorViewModel
@@ -159,7 +162,7 @@ private fun ParlorHallScaffold(
                             colors = NavigationRailItemDefaults.colors(
                                 indicatorColor = BrassGoldContainer,
                                 selectedIconColor = BrassGoldBright,
-                                selectedTextColor = BrassGold
+                                selectedTextColor = if (uiState.settings.darkParlorMode) BrassGold else ParlorLightSelectedLabel
                             ),
                             modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
                         )
@@ -243,7 +246,7 @@ private fun ParlorHallScaffold(
                                 colors = NavigationBarItemDefaults.colors(
                                     indicatorColor = BrassGoldContainer,
                                     selectedIconColor = BrassGoldBright,
-                                    selectedTextColor = BrassGold
+                                    selectedTextColor = if (uiState.settings.darkParlorMode) BrassGold else ParlorLightSelectedLabel
                                 ),
                                 modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
                             )
@@ -278,7 +281,6 @@ private fun ParlorTabBody(
                 onStartPuzzle = { artwork, size, rotation ->
                     viewModel.startPuzzle(artwork, size, rotation)
                 },
-                onResumePuzzle = { viewModel.resumeMostRecentPuzzle() },
                 onResumeSavedPuzzle = { viewModel.resumeSavedPuzzle(it) },
                 onDeleteSavedPuzzle = { viewModel.deleteSavedPuzzle(it) },
                 onImportPhotoUri = { viewModel.importCustomPhoto(it) },
