@@ -73,7 +73,7 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 ## What's new in 9.2
 
 - The full Parlour soundtrack, shared with Parlour - Solitaire: the Grand Parlour Overture on the menus and six gameplay songs that shuffle, or pin one to loop.
-- A cleaner main menu: your mentor and a Create Your Own Picture button sit side by side under the banner, and the cut-size strip, artwork count and category labels are gone. You still pick the piece count when you start a puzzle.
+- A cleaner main menu: the banner is just the title, your mentor and Create Your Own Picture share one box beneath it, and the Quick Puzzle button, cut-size strip, artwork count and category labels are gone. You still pick the piece count when you start a puzzle, and saved puzzles resume from the In Progress shelf.
 - The bottom bar slides away while you scroll and comes back when you scroll up.
 
 ## What's new in 9.1

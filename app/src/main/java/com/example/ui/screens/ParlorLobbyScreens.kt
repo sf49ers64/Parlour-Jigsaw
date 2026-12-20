@@ -104,17 +104,7 @@ fun ParlorGalleryScreen(
                     selectedMentor = uiState.settings.selectedMentorId,
                     activeSession = uiState.activeSession,
                     latestSaved = uiState.savedPuzzles.firstOrNull(),
-                    completedCount = uiState.settings.completedPuzzlesCount,
-                    onPrimaryAction = {
-                        val active = uiState.activeSession
-                        if ((active != null && !active.state.isCompleted) || uiState.savedPuzzles.isNotEmpty()) {
-                            onResumePuzzle()
-                        } else {
-                            val fav = CuratedPuzzles.byId(uiState.settings.selectedMentorId.favoritePuzzleId)
-                                ?: CuratedPuzzles.all.first()
-                            onOpenPuzzleSetup(fav)
-                        }
-                    }
+                    completedCount = uiState.settings.completedPuzzlesCount
                 )
             }
 
@@ -258,27 +248,26 @@ private fun MentorAndPhotoRow(
 ) {
     val tableFinish = LocalTableFinish.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        // One box: mentor on the left, Create Your Own Picture on the right
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            border = BorderStroke(1.2.dp, tableFinish.brassTrim.copy(alpha = 0.55f))
         ) {
-            // Mentor portrait: tap to choose a different mentor
-            Card(
+            Row(
                 modifier = Modifier
-                    .width(112.dp)
-                    .fillMaxHeight()
-                    .clickable(onClick = onChangeMentor)
-                    .testTag("gallery_change_mentor_card"),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                border = BorderStroke(1.2.dp, tableFinish.brassTrim.copy(alpha = 0.55f))
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min)
             ) {
+                // Mentor portrait: tap to choose a different mentor
                 Column(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(10.dp),
+                        .width(112.dp)
+                        .fillMaxHeight()
+                        .clickable(onClick = onChangeMentor)
+                        .testTag("gallery_change_mentor_card")
+                        .padding(vertical = 14.dp, horizontal = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
                 ) {
@@ -305,56 +294,64 @@ private fun MentorAndPhotoRow(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-            }
 
-            // Create Your Own Picture
-            Card(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .clickable(enabled = !isImporting, onClick = onImportClick)
-                    .testTag("import_custom_photo_card"),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                border = BorderStroke(1.2.dp, tableFinish.brassTrim.copy(alpha = 0.55f))
-            ) {
-                Column(
+                VerticalDivider(
+                    modifier = Modifier.padding(vertical = 14.dp),
+                    color = tableFinish.brassTrim.copy(alpha = 0.35f)
+                )
+
+                // Create Your Own Picture
+                Row(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clickable(enabled = !isImporting, onClick = onImportClick)
+                        .testTag("import_custom_photo_card")
                         .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Surface(
-                        color = BrassGoldContainer,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.size(44.dp)
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (isImporting) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(22.dp),
-                                    strokeWidth = 2.dp,
-                                    color = BrassGoldBright
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Rounded.AddPhotoAlternate,
-                                    contentDescription = null,
-                                    tint = BrassGoldBright,
-                                    modifier = Modifier.size(24.dp)
-                                )
+                        Surface(
+                            color = BrassGoldContainer,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                if (isImporting) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        strokeWidth = 2.dp,
+                                        color = BrassGoldBright
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AddPhotoAlternate,
+                                        contentDescription = null,
+                                        tint = BrassGoldBright,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
                             }
                         }
+                        Text(
+                            text = "Create Your Own Picture",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Turn any photo from your gallery into a puzzle.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                    Text(
-                        text = "Create Your Own Picture",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "Turn any photo from your gallery into a puzzle.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }

@@ -123,7 +123,6 @@ fun ParlorHeroBanner(
     activeSession: ActivePuzzleSession?,
     latestSaved: SavedPuzzleSummary?,
     completedCount: Int,
-    onPrimaryAction: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tableFinish = LocalTableFinish.current
@@ -225,36 +224,6 @@ fun ParlorHeroBanner(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                    }
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Button(
-                            onClick = onPrimaryAction,
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("hero_primary_play_button"),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = BrassGold,
-                                contentColor = ParlorEspresso
-                            ),
-                            shape = RoundedCornerShape(14.dp),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = if (hasResumable) "Resume Puzzle" else "Quick Puzzle",
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        }
-
                     }
                 }
             }
