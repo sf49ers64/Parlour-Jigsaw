@@ -124,8 +124,6 @@ fun ParlorHeroBanner(
     latestSaved: SavedPuzzleSummary?,
     completedCount: Int,
     onPrimaryAction: () -> Unit,
-    onImportPhoto: () -> Unit,
-    onChangeMentor: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tableFinish = LocalTableFinish.current
@@ -176,30 +174,8 @@ fun ParlorHeroBanner(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(
-                        color = tableFinish.feltBottom.copy(alpha = 0.92f),
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, tableFinish.brassTrim.copy(alpha = 0.72f))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Extension,
-                                contentDescription = null,
-                                tint = BrassGoldBright,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "PARLOR JIGSAW EDITION",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = WarmIvory,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                    // Keeps the solved count pinned to the right
+                    Spacer(Modifier.width(0.dp))
 
                     if (completedCount > 0) {
                         Surface(
@@ -279,52 +255,6 @@ fun ParlorHeroBanner(
                             )
                         }
 
-                        Surface(
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable(onClick = onImportPhoto)
-                                .testTag("hero_import_photo_chip"),
-                            color = Color(0xCC241914),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.55f))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.AddPhotoAlternate,
-                                    contentDescription = stringResource(R.string.action_import_photo),
-                                    tint = BrassGoldBright,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    text = "Photo",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = WarmIvory
-                                )
-                            }
-                        }
-
-                        Surface(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .clickable(onClick = onChangeMentor)
-                                .testTag("hero_change_mentor_chip"),
-                            color = Color(0xCC241914),
-                            shape = CircleShape,
-                            border = BorderStroke(1.5.dp, BrassGold)
-                        ) {
-                            Image(
-                                painter = painterResource(selectedMentor.portraitRes),
-                                contentDescription = stringResource(R.string.cd_mentor_portrait),
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
                     }
                 }
             }
@@ -430,11 +360,6 @@ fun CuratedPuzzleCard(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = puzzle.category.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
                 Text(
                     text = puzzle.title,
                     style = MaterialTheme.typography.titleMedium,
@@ -798,11 +723,6 @@ fun PuzzleSetupSheetContent(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Text(
-                    text = artwork.category.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
                 Text(
                     text = artwork.title,
                     style = MaterialTheme.typography.headlineSmall,

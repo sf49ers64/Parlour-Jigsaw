@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -38,6 +39,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.audio.ParlorMusicTrack
@@ -55,6 +59,7 @@ import com.example.viewmodel.ParlorUiState
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParlorGalleryScreen(
+    extraBottomPadding: Dp = 0.dp,
     uiState: ParlorUiState,
     onOpenPuzzleSetup: (PuzzleArtwork) -> Unit,
     onDismissPuzzleSetup: () -> Unit,
@@ -64,8 +69,6 @@ fun ParlorGalleryScreen(
     onDeleteSavedPuzzle: (String) -> Unit,
     onImportPhotoUri: (Uri) -> Unit,
     onDeleteCustomPhoto: (CustomPuzzle) -> Unit,
-    onSelectDefaultSize: (PuzzleSize) -> Unit,
-    onToggleRotation: (Boolean) -> Unit,
     onSelectMentor: (MentorId) -> Unit,
     onOpenMentors: () -> Unit,
     onClearImportError: () -> Unit,
@@ -87,17 +90,11 @@ fun ParlorGalleryScreen(
         )
     }
 
-    var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
-    val filteredCuratedPuzzles = remember(selectedCategory) {
-        if (selectedCategory == null) CuratedPuzzles.all
-        else CuratedPuzzles.all.filter { it.category == selectedCategory }
-    }
-
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val columns = if (maxWidth >= 680.dp) 3 else 2
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp + extraBottomPadding),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize()
@@ -117,9 +114,7 @@ fun ParlorGalleryScreen(
                                 ?: CuratedPuzzles.all.first()
                             onOpenPuzzleSetup(fav)
                         }
-                    },
-                    onImportPhoto = { launchPhotoPicker() },
-                    onChangeMentor = onOpenMentors
+                    }
                 )
             }
 
@@ -157,21 +152,13 @@ fun ParlorGalleryScreen(
                 }
             }
 
-            // Quick Size & Rotation Bar
+            // Mentor portrait + Create Your Own Picture
             item(span = { GridItemSpan(columns) }) {
-                QuickPuzzlePreferencesStrip(
-                    selectedSize = uiState.settings.defaultPuzzleSize,
-                    rotationEnabled = uiState.settings.rotationEnabled,
-                    onSelectSize = onSelectDefaultSize,
-                    onToggleRotation = onToggleRotation
-                )
-            }
-
-            // Import Custom Photo Card
-            item(span = { GridItemSpan(columns) }) {
-                ImportCustomPhotoCard(
+                MentorAndPhotoRow(
+                    mentor = uiState.settings.selectedMentorId,
                     isImporting = uiState.isImportingPhoto,
                     importError = uiState.importError,
+                    onChangeMentor = onOpenMentors,
                     onImportClick = { launchPhotoPicker() },
                     onDismissError = onClearImportError
                 )
@@ -212,73 +199,17 @@ fun ParlorGalleryScreen(
                 }
             }
 
-            // Curated Collection Header & Category Filter Strip
+            // Curated collection header
             item(span = { GridItemSpan(columns) }) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.choose_puzzle_heading),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Text(
-                            text = if (selectedCategory == null) {
-                                "${CuratedPuzzles.all.size} Artworks"
-                            } else {
-                                "${filteredCuratedPuzzles.size} of ${CuratedPuzzles.all.size}"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        item(key = "category_all") {
-                            FilterChip(
-                                selected = selectedCategory == null,
-                                onClick = { selectedCategory = null },
-                                modifier = Modifier.testTag("gallery_category_chip_all"),
-                                label = {
-                                    Text(
-                                        text = "All (${CuratedPuzzles.all.size})",
-                                        style = MaterialTheme.typography.labelMedium
-                                    )
-                                }
-                            )
-                        }
-                        items(CuratedPuzzles.categories, key = { it }) { category ->
-                            val count = remember(category) {
-                                CuratedPuzzles.all.count { it.category == category }
-                            }
-                            val tagSlug = category.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_')
-                            FilterChip(
-                                selected = selectedCategory == category,
-                                onClick = {
-                                    selectedCategory = if (selectedCategory == category) null else category
-                                },
-                                modifier = Modifier.testTag("gallery_category_chip_$tagSlug"),
-                                label = {
-                                    Text(
-                                        text = "$category ($count)",
-                                        style = MaterialTheme.typography.labelMedium
-                                    )
-                                }
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.choose_puzzle_heading),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
 
-            items(filteredCuratedPuzzles, key = { it.id }) { puzzle ->
+            items(CuratedPuzzles.all, key = { it.id }) { puzzle ->
                 CuratedPuzzleCard(
                     puzzle = puzzle,
                     isCompleted = puzzle.id in uiState.settings.completedArtworkIds,
@@ -317,150 +248,131 @@ fun ParlorGalleryScreen(
 }
 
 @Composable
-private fun QuickPuzzlePreferencesStrip(
-    selectedSize: PuzzleSize,
-    rotationEnabled: Boolean,
-    onSelectSize: (PuzzleSize) -> Unit,
-    onToggleRotation: (Boolean) -> Unit
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Default Cut Size",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                FilterChip(
-                    selected = rotationEnabled,
-                    onClick = { onToggleRotation(!rotationEnabled) },
-                    modifier = Modifier.testTag("gallery_rotation_chip"),
-                    label = {
-                        Text(
-                            text = if (rotationEnabled) "Rotation On" else "Rotation Off",
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Rotate90DegreesCw,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                )
-            }
-
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                items(PuzzleSize.entries, key = { it.id }) { size ->
-                    FilterChip(
-                        selected = size == selectedSize,
-                        onClick = { onSelectSize(size) },
-                        modifier = Modifier.testTag("gallery_size_chip_${size.id}"),
-                        label = {
-                            Text(
-                                text = size.label,
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ImportCustomPhotoCard(
+private fun MentorAndPhotoRow(
+    mentor: MentorId,
     isImporting: Boolean,
     importError: String?,
+    onChangeMentor: () -> Unit,
     onImportClick: () -> Unit,
     onDismissError: () -> Unit
 ) {
     val tableFinish = LocalTableFinish.current
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = !isImporting, onClick = onImportClick)
-            .testTag("import_custom_photo_card"),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        border = BorderStroke(1.2.dp, tableFinish.brassTrim.copy(alpha = 0.55f))
-    ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Mentor portrait: tap to choose a different mentor
+            Card(
+                modifier = Modifier
+                    .width(112.dp)
+                    .fillMaxHeight()
+                    .clickable(onClick = onChangeMentor)
+                    .testTag("gallery_change_mentor_card"),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                border = BorderStroke(1.2.dp, tableFinish.brassTrim.copy(alpha = 0.55f))
             ) {
-                Surface(
-                    color = BrassGoldContainer,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.size(48.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        if (isImporting) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(22.dp),
-                                strokeWidth = 2.dp,
-                                color = BrassGoldBright
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Rounded.AddPhotoAlternate,
-                                contentDescription = stringResource(R.string.action_import_photo),
-                                tint = BrassGoldBright,
-                                modifier = Modifier.size(24.dp)
-                            )
+                    Image(
+                        painter = painterResource(mentor.portraitRes),
+                        contentDescription = stringResource(R.string.cd_mentor_portrait),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(CircleShape)
+                            .border(1.5.dp, BrassGold, CircleShape)
+                    )
+                    Text(
+                        text = mentor.displayName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Change",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            // Create Your Own Picture
+            Card(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable(enabled = !isImporting, onClick = onImportClick)
+                    .testTag("import_custom_photo_card"),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                border = BorderStroke(1.2.dp, tableFinish.brassTrim.copy(alpha = 0.55f))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
+                ) {
+                    Surface(
+                        color = BrassGoldContainer,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            if (isImporting) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.dp,
+                                    color = BrassGoldBright
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.AddPhotoAlternate,
+                                    contentDescription = null,
+                                    tint = BrassGoldBright,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
                         }
                     }
-                }
-                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Create from Your Own Picture",
+                        text = "Create Your Own Picture",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Pick any photo from your gallery and slice it into 9 to 500 interlocking pieces.",
+                        text = "Turn any photo from your gallery into a puzzle.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
             }
-            if (importError != null) {
-                Surface(
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onDismissError() }
-                ) {
-                    Text(
-                        text = importError,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
+        }
+        if (importError != null) {
+            Surface(
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onDismissError() }
+            ) {
+                Text(
+                    text = importError,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
             }
         }
     }
@@ -468,6 +380,7 @@ private fun ImportCustomPhotoCard(
 
 @Composable
 fun MentorsGalleryScreen(
+    extraBottomPadding: Dp = 0.dp,
     uiState: ParlorUiState,
     onSelectMentor: (MentorId) -> Unit,
     onStartWithMentor: (MentorId) -> Unit,
@@ -475,7 +388,7 @@ fun MentorsGalleryScreen(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + extraBottomPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -606,12 +519,13 @@ fun MentorsGalleryScreen(
 
 @Composable
 fun PuzzlerGuideScreen(
+    extraBottomPadding: Dp = 0.dp,
     onOpenGallery: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + extraBottomPadding),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -703,6 +617,7 @@ fun GuideSectionCard(section: GuideSection) {
 
 @Composable
 fun TableSettingsScreen(
+    extraBottomPadding: Dp = 0.dp,
     uiState: ParlorUiState,
     onToggleDarkMode: (Boolean) -> Unit,
     onSelectFinish: (String) -> Unit,
@@ -710,6 +625,7 @@ fun TableSettingsScreen(
     onToggleSfx: (Boolean) -> Unit,
     onToggleMusic: (Boolean) -> Unit,
     onSelectMusicTrack: (ParlorMusicTrack) -> Unit,
+    onToggleMusicShuffle: (Boolean) -> Unit,
     onChangeMusicVolume: (Float) -> Unit,
     onToggleRotationDefault: (Boolean) -> Unit,
     onToggleMentorBanner: (Boolean) -> Unit,
@@ -718,7 +634,7 @@ fun TableSettingsScreen(
     val settings = uiState.settings
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + extraBottomPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
@@ -828,7 +744,7 @@ fun TableSettingsScreen(
                     }
                     SettingsToggleRow(
                         title = "Tabletop Sound Effects",
-                        subtitle = "Wooden clicks, crisp piece snaps, mentor chimes & fanfare",
+                        subtitle = "Cardboard pickups, piece snaps, mentor chimes & fanfare",
                         checked = settings.sfxEnabled,
                         onCheckedChange = onToggleSfx,
                         tag = "toggle_sfx"
@@ -836,7 +752,7 @@ fun TableSettingsScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingsToggleRow(
                         title = "Parlour Background Music",
-                        subtitle = "Cozy looping chamber piano & parlour swing",
+                        subtitle = "Dedicated main menu overture + 6 randomized gameplay songs",
                         checked = settings.musicEnabled,
                         onCheckedChange = onToggleMusic,
                         tag = "toggle_music"
@@ -848,19 +764,67 @@ fun TableSettingsScreen(
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            Surface(
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                ParlorMusicTrack.entries.forEach { track ->
-                                    FilterChip(
-                                        selected = settings.musicTrack == track,
-                                        onClick = { onSelectMusicTrack(track) },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .testTag("music_track_${track.id}"),
-                                        label = { Text(track.displayName) }
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.LibraryMusic,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
                                     )
+                                    Text(
+                                        text = "Main Menu: ${ParlorMusicTrack.GRAND_OVERTURE.displayName}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+
+                            FilterChip(
+                                selected = settings.musicShuffleEnabled,
+                                onClick = { onToggleMusicShuffle(true) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("music_track_shuffle"),
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Shuffle,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                label = { Text("Shuffle All 6 Gameplay Songs (Randomized)") }
+                            )
+
+                            ParlorMusicTrack.gameplayTracks.chunked(2).forEach { rowTracks ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    rowTracks.forEach { track ->
+                                        FilterChip(
+                                            selected = !settings.musicShuffleEnabled && settings.musicTrack == track,
+                                            onClick = { onSelectMusicTrack(track) },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .testTag("music_track_${track.id}"),
+                                            label = {
+                                                Text(
+                                                    text = track.displayName,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        )
+                                    }
                                 }
                             }
                             Row(

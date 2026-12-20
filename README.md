@@ -10,7 +10,7 @@ Requires Android 7.0 or later.
 
 ## The puzzles
 
-- **50 built-in pictures**: gardens, harbours and skies, cosy interiors, travel scenes, wildlife and more, from Santorini Sunset to the Clockmaker's Shop.
+- **50 built-in pictures**: gardens, harbours and skies, cosy interiors, travel scenes, wildlife and more.
 - **Your own photos.** Import any picture from your gallery and it becomes a puzzle. No storage permission needed.
 - **Nine sizes**, from a 9-piece warm-up to a 500-piece Grand Salon:
 
@@ -28,6 +28,7 @@ Every piece is cut with real interlocking tabs and blanks, and a fresh cut is ma
 - **Pinch to zoom** on big puzzles, with quick zoom presets.
 - **Parlour mentors.** Capt. Redbeard, Lady Evelyn or Prof. Barnaby cheer you on. Tap Hint once to have them point out a good next piece, and again to have them place it for you.
 - **Saves itself.** Leave mid-puzzle and pick up exactly where you left off, with several puzzles on the go at once.
+- **The Parlour soundtrack.** The Grand Parlour Overture plays on the menus; during a puzzle, six songs shuffle, or pin your favourite to loop.
 - **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), Evening Parlour lighting, haptics, and separate music and sound-effect controls.
 - **No ads, no account, no internet needed.**
 
@@ -68,6 +69,12 @@ Releases are built and published automatically by GitHub Actions:
 About five minutes later, a release called `v<versionName>` appears with the signed APK attached. Pushes that don't change the version are skipped. You can also start a build from the **Actions** tab with **Run workflow**.
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
+
+## What's new in 9.2
+
+- The full Parlour soundtrack, shared with Parlour - Solitaire: the Grand Parlour Overture on the menus and six gameplay songs that shuffle, or pin one to loop.
+- A cleaner main menu: your mentor and a Create Your Own Picture button sit side by side under the banner, and the cut-size strip, artwork count and category labels are gone. You still pick the piece count when you start a puzzle.
+- The bottom bar slides away while you scroll and comes back when you scroll up.
 
 ## What's new in 9.1
 

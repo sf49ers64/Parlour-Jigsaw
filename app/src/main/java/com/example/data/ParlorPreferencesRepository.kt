@@ -36,6 +36,7 @@ data class ParlorSettings(
     val sfxEnabled: Boolean = true,
     val musicEnabled: Boolean = true,
     val musicTrack: ParlorMusicTrack = ParlorMusicTrack.EVENING_WALTZ,
+    val musicShuffleEnabled: Boolean = true,
     val musicVolume: Float = 0.45f,
     val showMentorBanner: Boolean = true,
     val completedPuzzlesCount: Int = 0,
@@ -55,6 +56,7 @@ class ParlorPreferencesRepository(private val context: Context) {
         val SFX_ENABLED = booleanPreferencesKey("sfx_enabled")
         val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
         val MUSIC_TRACK = stringPreferencesKey("music_track")
+        val MUSIC_SHUFFLE = booleanPreferencesKey("music_shuffle")
         val MUSIC_VOLUME = floatPreferencesKey("music_volume")
         val SHOW_MENTOR_BANNER = booleanPreferencesKey("show_banter")
         val COMPLETED_PUZZLES_COUNT = intPreferencesKey("completed_puzzles_count")
@@ -74,6 +76,7 @@ class ParlorPreferencesRepository(private val context: Context) {
             sfxEnabled = prefs[Keys.SFX_ENABLED] ?: true,
             musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: true,
             musicTrack = ParlorMusicTrack.fromId(prefs[Keys.MUSIC_TRACK] ?: ParlorMusicTrack.EVENING_WALTZ.id),
+            musicShuffleEnabled = prefs[Keys.MUSIC_SHUFFLE] ?: true,
             musicVolume = prefs[Keys.MUSIC_VOLUME] ?: 0.45f,
             showMentorBanner = prefs[Keys.SHOW_MENTOR_BANNER] ?: true,
             completedPuzzlesCount = prefs[Keys.COMPLETED_PUZZLES_COUNT] ?: 0,
@@ -115,8 +118,16 @@ class ParlorPreferencesRepository(private val context: Context) {
         context.parlorDataStore.edit { it[Keys.MUSIC_ENABLED] = enabled }
     }
 
+    /** Pins one gameplay song (turns shuffle off). */
     suspend fun setMusicTrack(track: ParlorMusicTrack) {
-        context.parlorDataStore.edit { it[Keys.MUSIC_TRACK] = track.id }
+        context.parlorDataStore.edit {
+            it[Keys.MUSIC_TRACK] = track.id
+            it[Keys.MUSIC_SHUFFLE] = false
+        }
+    }
+
+    suspend fun setMusicShuffle(enabled: Boolean) {
+        context.parlorDataStore.edit { it[Keys.MUSIC_SHUFFLE] = enabled }
     }
 
     suspend fun setMusicVolume(volume: Float) {

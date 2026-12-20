@@ -1,5 +1,20 @@
 package com.example
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Dp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -148,9 +163,60 @@ private fun ParlorHallScaffold(
                 )
             }
         } else {
-            Scaffold(
-                contentWindowInsets = WindowInsets.safeDrawing,
-                bottomBar = {
+            var bottomBarVisible by remember { mutableStateOf(true) }
+
+            LaunchedEffect(uiState.selectedTab) {
+                bottomBarVisible = true
+            }
+
+            val scrollHideConnection = remember {
+                var accumulatedDy = 0f
+                object : NestedScrollConnection {
+                    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                        val dy = available.y
+                        if (dy < -1f) {
+                            accumulatedDy = if (accumulatedDy < 0f) accumulatedDy + dy else dy
+                            if (accumulatedDy < -18f) {
+                                bottomBarVisible = false
+                            }
+                        } else if (dy > 1f) {
+                            accumulatedDy = if (accumulatedDy > 0f) accumulatedDy + dy else dy
+                            if (accumulatedDy > 18f) {
+                                bottomBarVisible = true
+                            }
+                        }
+                        return Offset.Zero
+                    }
+                }
+            }
+
+            val navBarBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(scrollHideConnection)
+            ) {
+                ParlorTabBody(
+                    viewModel = viewModel,
+                    extraBottomPadding = 84.dp + navBarBottomInset,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+                        )
+                )
+
+                AnimatedVisibility(
+                    visible = bottomBarVisible,
+                    enter = slideInVertically(
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                    ) { it } + fadeIn(),
+                    exit = slideOutVertically(
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                    ) { it } + fadeOut(),
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                ) {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface
                     ) {
@@ -171,13 +237,6 @@ private fun ParlorHallScaffold(
                         }
                     }
                 }
-            ) { innerPadding ->
-                ParlorTabBody(
-                    viewModel = viewModel,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                )
             }
         }
     }
@@ -186,6 +245,7 @@ private fun ParlorHallScaffold(
 @Composable
 private fun ParlorTabBody(
     viewModel: ParlorViewModel,
+    extraBottomPadding: Dp = 0.dp,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -198,6 +258,7 @@ private fun ParlorTabBody(
     ) { tab ->
         when (tab) {
             ParlorTab.GALLERY -> ParlorGalleryScreen(
+                extraBottomPadding = extraBottomPadding,
                 uiState = uiState,
                 onOpenPuzzleSetup = { viewModel.openPuzzleSetup(it) },
                 onDismissPuzzleSetup = { viewModel.dismissPuzzleSetup() },
@@ -209,21 +270,22 @@ private fun ParlorTabBody(
                 onDeleteSavedPuzzle = { viewModel.deleteSavedPuzzle(it) },
                 onImportPhotoUri = { viewModel.importCustomPhoto(it) },
                 onDeleteCustomPhoto = { viewModel.deleteCustomPhoto(it) },
-                onSelectDefaultSize = { viewModel.setDefaultPuzzleSize(it) },
-                onToggleRotation = { viewModel.setRotationEnabled(it) },
                 onSelectMentor = { viewModel.setSelectedMentor(it) },
                 onOpenMentors = { viewModel.selectTab(ParlorTab.MENTORS) },
                 onClearImportError = { viewModel.clearImportError() }
             )
             ParlorTab.MENTORS -> MentorsGalleryScreen(
+                extraBottomPadding = extraBottomPadding,
                 uiState = uiState,
                 onSelectMentor = { viewModel.setSelectedMentor(it) },
                 onStartWithMentor = { viewModel.startPuzzleWithMentor(it) }
             )
             ParlorTab.GUIDE -> PuzzlerGuideScreen(
+                extraBottomPadding = extraBottomPadding,
                 onOpenGallery = { viewModel.selectTab(ParlorTab.GALLERY) }
             )
             ParlorTab.TABLE -> TableSettingsScreen(
+                extraBottomPadding = extraBottomPadding,
                 uiState = uiState,
                 onToggleDarkMode = { viewModel.setDarkParlorMode(it) },
                 onSelectFinish = { viewModel.setTableFinish(it) },
@@ -231,6 +293,7 @@ private fun ParlorTabBody(
                 onToggleSfx = { viewModel.setSfxEnabled(it) },
                 onToggleMusic = { viewModel.setMusicEnabled(it) },
                 onSelectMusicTrack = { viewModel.setMusicTrack(it) },
+                onToggleMusicShuffle = { viewModel.setMusicShuffle(it) },
                 onChangeMusicVolume = { viewModel.setMusicVolume(it) },
                 onToggleRotationDefault = { viewModel.setRotationEnabled(it) },
                 onToggleMentorBanner = { viewModel.setShowMentorBanner(it) }

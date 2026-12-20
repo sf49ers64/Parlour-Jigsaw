@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.audio.ParlorMusicScene
 import com.example.audio.ParlorMusicTrack
 import com.example.audio.ParlorSfx
 import com.example.audio.ParlorSoundEngine
@@ -29,6 +30,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -70,7 +73,7 @@ data class ParlorUiState(
 class ParlorViewModel(application: Application) : AndroidViewModel(application) {
     private val appContext = application.applicationContext
     private val preferencesRepository = ParlorPreferencesRepository(appContext)
-    private val soundEngine = ParlorSoundEngine()
+    private val soundEngine = ParlorSoundEngine(appContext)
 
     private val _uiState = MutableStateFlow(ParlorUiState())
     val uiState: StateFlow<ParlorUiState> = _uiState.asStateFlow()
@@ -87,10 +90,23 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
                 soundEngine.updateSettings(
                     sfxEnabled = settings.sfxEnabled,
                     musicEnabled = settings.musicEnabled,
-                    track = settings.musicTrack,
+                    shuffleEnabled = settings.musicShuffleEnabled,
+                    pinnedTrack = settings.musicTrack,
                     volume = settings.musicVolume
                 )
             }
+        }
+        // Overture on the menus; gameplay songs while a puzzle is on the table
+        viewModelScope.launch {
+            _uiState
+                .map { it.isOnPuzzleTable && it.activeSession != null }
+                .distinctUntilChanged()
+                .collect { atTable ->
+                    soundEngine.setScene(
+                        if (atTable) ParlorMusicScene.GAMEPLAY else ParlorMusicScene.MAIN_MENU,
+                        pickFreshGameplayTrack = atTable
+                    )
+                }
         }
         refreshCustomPuzzles()
         refreshSavedPuzzles()
@@ -163,6 +179,10 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setMusicTrack(track: ParlorMusicTrack) {
         viewModelScope.launch { preferencesRepository.setMusicTrack(track) }
+    }
+
+    fun setMusicShuffle(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setMusicShuffle(enabled) }
     }
 
     fun setMusicVolume(volume: Float) {
