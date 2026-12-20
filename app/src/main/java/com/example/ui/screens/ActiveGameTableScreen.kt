@@ -248,7 +248,6 @@ fun ActiveJigsawTableScreen(
                         state = puzzle,
                         assets = assets,
                         draggingPieceId = dragSession?.pieceId,
-                        isDarkParlor = settings.darkParlorMode,
                         zoomScale = zoomScale,
                         maxZoom = maxBoardZoom,
                         panOffset = panOffset,

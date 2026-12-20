@@ -98,7 +98,6 @@ fun ParlorJigsawApp(
     }
 
     ParlorClassicsTheme(
-        darkTheme = uiState.settings.darkParlorMode,
         tableFinish = finish
     ) {
         Surface(
@@ -124,9 +123,6 @@ fun ParlorJigsawApp(
         }
     }
 }
-
-/** Deep antique gold: readable on the light parlour's cream bar (the bright gold is for the dark theme). */
-private val ParlorLightSelectedLabel = androidx.compose.ui.graphics.Color(0xFF6B4A0C)
 
 @Composable
 private fun ParlorHallScaffold(
@@ -162,7 +158,7 @@ private fun ParlorHallScaffold(
                             colors = NavigationRailItemDefaults.colors(
                                 indicatorColor = BrassGoldContainer,
                                 selectedIconColor = BrassGoldBright,
-                                selectedTextColor = if (uiState.settings.darkParlorMode) BrassGold else ParlorLightSelectedLabel
+                                selectedTextColor = BrassGold
                             ),
                             modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
                         )
@@ -246,7 +242,7 @@ private fun ParlorHallScaffold(
                                 colors = NavigationBarItemDefaults.colors(
                                     indicatorColor = BrassGoldContainer,
                                     selectedIconColor = BrassGoldBright,
-                                    selectedTextColor = if (uiState.settings.darkParlorMode) BrassGold else ParlorLightSelectedLabel
+                                    selectedTextColor = BrassGold
                                 ),
                                 modifier = Modifier.testTag("nav_${item.tab.name.lowercase()}")
                             )
@@ -302,7 +298,6 @@ private fun ParlorTabBody(
             ParlorTab.TABLE -> TableSettingsScreen(
                 extraBottomPadding = extraBottomPadding,
                 uiState = uiState,
-                onToggleDarkMode = { viewModel.setDarkParlorMode(it) },
                 onSelectFinish = { viewModel.setTableFinish(it) },
                 onToggleHaptics = { viewModel.setHapticsEnabled(it) },
                 onToggleSfx = { viewModel.setSfxEnabled(it) },

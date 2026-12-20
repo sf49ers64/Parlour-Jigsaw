@@ -4,7 +4,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -38,34 +37,6 @@ private val ParlorDarkColorScheme = darkColorScheme(
     surfaceContainerHighest = ParlorWalnutHighest,
     outline = BrassOutline,
     outlineVariant = BrassOutlineSubtle
-)
-
-private val ParlorLightColorScheme = lightColorScheme(
-    primary = AntiqueGold,
-    onPrimary = StudyCream,
-    primaryContainer = AntiqueGoldContainer,
-    onPrimaryContainer = StudyInk,
-    secondary = StudyEmerald,
-    onSecondary = StudyCream,
-    secondaryContainer = StudyEmeraldContainer,
-    onSecondaryContainer = StudyEmerald,
-    tertiary = StudyCrimson,
-    onTertiary = StudyCream,
-    tertiaryContainer = StudyCrimsonContainer,
-    onTertiaryContainer = StudyCrimson,
-    background = StudyParchment,
-    onBackground = StudyInk,
-    surface = StudyCream,
-    onSurface = StudyInk,
-    surfaceVariant = StudySandSurface,
-    onSurfaceVariant = StudyMutedInk,
-    surfaceContainerLowest = StudyCream,
-    surfaceContainerLow = StudyParchment,
-    surfaceContainer = StudySandSurface,
-    surfaceContainerHigh = StudySandHigh,
-    surfaceContainerHighest = Color(0xFFD9C9AC),
-    outline = Color(0xFF9C8972),
-    outlineVariant = Color(0xFFD4C5AE)
 )
 
 val ParlorShapes = Shapes(
@@ -163,11 +134,10 @@ val LocalTableFinish = staticCompositionLocalOf { EmeraldBaizeTable }
 
 @Composable
 fun ParlorClassicsTheme(
-    darkTheme: Boolean = true,
     tableFinish: TableFinishPalette = EmeraldBaizeTable,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) ParlorDarkColorScheme else ParlorLightColorScheme
+    val colorScheme = ParlorDarkColorScheme
 
     CompositionLocalProvider(LocalTableFinish provides tableFinish) {
         MaterialTheme(

@@ -27,7 +27,6 @@ import java.io.File
 private val Context.parlorDataStore: DataStore<Preferences> by preferencesDataStore(name = "parlor_settings")
 
 data class ParlorSettings(
-    val darkParlorMode: Boolean = true,
     val tableFinishId: String = "emerald",
     val selectedMentorId: MentorId = MentorId.DUCHESS,
     val defaultPuzzleSize: PuzzleSize = PuzzleSize.PIECES_25,
@@ -47,7 +46,6 @@ data class ParlorSettings(
 
 class ParlorPreferencesRepository(private val context: Context) {
     private object Keys {
-        val DARK_PARLOR = booleanPreferencesKey("dark_parlor_mode")
         val TABLE_FINISH = stringPreferencesKey("table_finish_id")
         val SELECTED_MENTOR = stringPreferencesKey("selected_rival_id")
         val DEFAULT_PUZZLE_SIZE = stringPreferencesKey("default_puzzle_size")
@@ -67,7 +65,6 @@ class ParlorPreferencesRepository(private val context: Context) {
 
     val settingsFlow: Flow<ParlorSettings> = context.parlorDataStore.data.map { prefs ->
         ParlorSettings(
-            darkParlorMode = prefs[Keys.DARK_PARLOR] ?: true,
             tableFinishId = prefs[Keys.TABLE_FINISH] ?: "emerald",
             selectedMentorId = MentorId.fromId(prefs[Keys.SELECTED_MENTOR] ?: MentorId.DUCHESS.id),
             defaultPuzzleSize = PuzzleSize.fromId(prefs[Keys.DEFAULT_PUZZLE_SIZE] ?: PuzzleSize.PIECES_25.id),
@@ -84,10 +81,6 @@ class ParlorPreferencesRepository(private val context: Context) {
             fastestSolveSeconds = prefs[Keys.FASTEST_SOLVE_SECONDS] ?: 0,
             completedArtworkIds = prefs[Keys.COMPLETED_ARTWORK_IDS] ?: emptySet()
         )
-    }
-
-    suspend fun setDarkParlorMode(enabled: Boolean) {
-        context.parlorDataStore.edit { it[Keys.DARK_PARLOR] = enabled }
     }
 
     suspend fun setTableFinish(finishId: String) {

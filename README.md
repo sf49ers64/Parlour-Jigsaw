@@ -29,7 +29,7 @@ Every piece is cut with real interlocking tabs and blanks, and a fresh cut is ma
 - **Parlour mentors.** Capt. Redbeard, Lady Evelyn or Prof. Barnaby cheer you on. Tap Hint once to have them point out a good next piece, and again to have them place it for you.
 - **Saves itself.** Leave mid-puzzle and pick up exactly where you left off, with several puzzles on the go at once.
 - **The Parlour soundtrack.** The Grand Parlour Overture plays on the menus; during a puzzle, six songs shuffle, or pin your favourite to loop.
-- **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), Evening Parlour lighting, haptics, and separate music and sound-effect controls.
+- **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), haptics, and separate music and sound-effect controls.
 - **No ads, no account, no internet needed.**
 
 ## Installing
@@ -70,11 +70,16 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.8
+
+- The Evening Parlour Lighting option is gone: the app always uses its warm dark parlour look.
+- Tapping a card (table finishes, puzzles, mentors, saved puzzles) now highlights it within its rounded corners instead of a square block.
+- The music shuffle button reads "Shuffle All 6 Songs" on one line, and song names show in full, wrapping to two lines at larger text sizes.
+
 ## What's new in 9.7
 
 - With larger text sizes, the **Choose Photo** button stays on one line and "Change mentor" sits centred under the portrait.
 - On the Mentors page, each mentor's favourite puzzle shows in full, above a full-width **Puzzle Together** button.
-- In light mode, the selected tab's label in the bottom bar is easier to read.
 - Removed leftover code from features taken out earlier (Quick Puzzle, cut-size picker, picture categories).
 
 ## What's new in 9.6

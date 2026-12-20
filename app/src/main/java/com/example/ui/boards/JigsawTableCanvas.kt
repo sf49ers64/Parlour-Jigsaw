@@ -142,7 +142,6 @@ fun JigsawBoardWorkspace(
     state: JigsawPuzzleState,
     assets: SlicedPuzzleAssets,
     draggingPieceId: Int?,
-    isDarkParlor: Boolean,
     zoomScale: Float,
     maxZoom: Float,
     panOffset: Offset,
@@ -176,9 +175,9 @@ fun JigsawBoardWorkspace(
         label = "completed_fade"
     )
 
-    val matColor = if (isDarkParlor) Color(0xFF28201B) else Color(0xFFE7DEC9)
-    val tabletopApronColor = if (isDarkParlor) Color(0xFF1D1713) else Color(0xFFD8CCB4)
-    val matBorderColor = if (isDarkParlor) Color(0xFF6B533E) else Color(0xFFA89476)
+    val matColor = Color(0xFF28201B)
+    val tabletopApronColor = Color(0xFF1D1713)
+    val matBorderColor = Color(0xFF6B533E)
 
     val density = LocalDensity.current
     val minLooseHitPx = with(density) { 20.dp.toPx() }

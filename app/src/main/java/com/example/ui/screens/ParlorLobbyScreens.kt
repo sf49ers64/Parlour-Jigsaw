@@ -394,6 +394,7 @@ private fun MentorAndPhotoRow(
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))   // keep the press/hover highlight inside the rounded corners
                     .clickable { onDismissError() }
             ) {
                 Text(
@@ -441,6 +442,7 @@ fun MentorsGalleryScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))   // keep the press/hover highlight inside the rounded corners
                     .clickable { onSelectMentor(mentor) }
                     .testTag("mentor_card_${mentor.id}"),
                 shape = RoundedCornerShape(22.dp),
@@ -654,7 +656,6 @@ fun GuideSectionCard(section: GuideSection) {
 fun TableSettingsScreen(
     extraBottomPadding: Dp = 0.dp,
     uiState: ParlorUiState,
-    onToggleDarkMode: (Boolean) -> Unit,
     onSelectFinish: (String) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
     onToggleSfx: (Boolean) -> Unit,
@@ -705,6 +706,7 @@ fun TableSettingsScreen(
                             Card(
                                 modifier = Modifier
                                     .weight(1f)
+                                    .clip(RoundedCornerShape(18.dp))   // keep the press/hover highlight inside the rounded corners
                                     .clickable { onSelectFinish(finish.id) }
                                     .testTag("table_finish_${finish.id}"),
                                 shape = RoundedCornerShape(18.dp),
@@ -836,28 +838,25 @@ fun TableSettingsScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                 },
-                                label = { Text("Shuffle All 6 Gameplay Songs (Randomized)") }
+                                label = { Text("Shuffle All 6 Songs", maxLines = 1, softWrap = false) }
                             )
 
                             ParlorMusicTrack.gameplayTracks.chunked(2).forEach { rowTracks ->
                                 Row(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(IntrinsicSize.Min),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     rowTracks.forEach { track ->
-                                        FilterChip(
+                                        SongChip(
+                                            title = track.displayName,
                                             selected = !settings.musicShuffleEnabled && settings.musicTrack == track,
                                             onClick = { onSelectMusicTrack(track) },
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .testTag("music_track_${track.id}"),
-                                            label = {
-                                                Text(
-                                                    text = track.displayName,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
+                                                .fillMaxHeight()
+                                                .testTag("music_track_${track.id}")
                                         )
                                     }
                                 }
@@ -901,14 +900,6 @@ fun TableSettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     SettingsToggleRow(
-                        title = "Evening Parlour Lighting",
-                        subtitle = "Warm dark mahogany & brass lamp atmosphere",
-                        checked = settings.darkParlorMode,
-                        onCheckedChange = onToggleDarkMode,
-                        tag = "toggle_dark_parlor"
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SettingsToggleRow(
                         title = "Tactile Piece Haptics",
                         subtitle = "Subtle wooden tap feedback when rotating & snapping pieces",
                         checked = settings.hapticsEnabled,
@@ -937,6 +928,33 @@ fun TableSettingsScreen(
 
         item {
             EveningPuzzleLedgerCard(uiState = uiState)
+        }
+    }
+}
+
+/** A song button that can grow to two lines (a FilterChip has a fixed height and cuts long names off). */
+@Composable
+private fun SongChip(title: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(8.dp)
+    Surface(
+        onClick = onClick,
+        selected = selected,
+        shape = shape,
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = modifier.heightIn(min = 40.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

@@ -137,10 +137,6 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
 
     // --- SETTINGS ---
 
-    fun setDarkParlorMode(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setDarkParlorMode(enabled) }
-    }
-
     fun setTableFinish(finishId: String) {
         viewModelScope.launch { preferencesRepository.setTableFinish(finishId) }
     }

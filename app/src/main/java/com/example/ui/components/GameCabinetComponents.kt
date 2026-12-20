@@ -179,6 +179,7 @@ fun CuratedPuzzleCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))   // keep the press/hover highlight inside the rounded corners
             .clickable(onClick = onSelect)
             .testTag("puzzle_card_${puzzle.id}"),
         shape = RoundedCornerShape(20.dp),
@@ -298,6 +299,7 @@ fun CustomPuzzleCard(
     Card(
         modifier = modifier
             .width(156.dp)
+            .clip(RoundedCornerShape(18.dp))   // keep the press/hover highlight inside the rounded corners
             .clickable(onClick = onSelect)
             .testTag("custom_puzzle_card_${puzzle.id}"),
         shape = RoundedCornerShape(18.dp),
@@ -399,6 +401,7 @@ fun SavedPuzzleCard(
     Card(
         modifier = modifier
             .width(178.dp)
+            .clip(RoundedCornerShape(18.dp))   // keep the press/hover highlight inside the rounded corners
             .clickable(onClick = onResume)
             .testTag("saved_puzzle_card_${saved.saveId}"),
         shape = RoundedCornerShape(18.dp),
