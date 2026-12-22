@@ -70,6 +70,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.12
+
+- New Parlour - Jigsaw app icon with a brass-framed 2×2 jigsaw emblem sized to match the Parlour Classics icon set.
+
 ## What's new in 9.11
 
 - Fixed the **Puzzle Together** button on the Mentors page so it immediately opens the puzzle setup sheet for that mentor's favourite puzzle.
