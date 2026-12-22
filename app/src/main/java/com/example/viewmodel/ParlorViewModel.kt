@@ -145,9 +145,10 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
     fun setSelectedMentor(mentor: MentorId) {
         viewModelScope.launch { preferencesRepository.setSelectedMentor(mentor) }
         _uiState.update { state ->
-            if (state.isOnPuzzleTable) {
-                state.copy(mentorMessage = mentor.greetings.random())
-            } else state
+            state.copy(
+                settings = state.settings.copy(selectedMentorId = mentor),
+                mentorMessage = if (state.isOnPuzzleTable) mentor.greetings.random() else state.mentorMessage
+            )
         }
     }
 

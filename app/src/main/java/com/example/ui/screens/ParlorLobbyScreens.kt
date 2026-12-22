@@ -47,29 +47,23 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.audio.ParlorMusicTrack
 import com.example.data.SavedPuzzleSummary
-import com.example.engine.PuzzleSize
 import com.example.model.*
 import com.example.ui.components.CuratedPuzzleCard
 import com.example.ui.components.CustomPuzzleCard
 import com.example.ui.components.ParlorHeroBanner
-import com.example.ui.components.PuzzleSetupSheetContent
 import com.example.ui.components.SavedPuzzleCard
 import com.example.ui.theme.*
 import com.example.viewmodel.ParlorUiState
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParlorGalleryScreen(
     extraBottomPadding: Dp = 0.dp,
     uiState: ParlorUiState,
     onOpenPuzzleSetup: (PuzzleArtwork) -> Unit,
-    onDismissPuzzleSetup: () -> Unit,
-    onStartPuzzle: (PuzzleArtwork, PuzzleSize, Boolean) -> Unit,
     onResumeSavedPuzzle: (SavedPuzzleSummary) -> Unit,
     onDeleteSavedPuzzle: (String) -> Unit,
     onImportPhotoUri: (Uri) -> Unit,
     onDeleteCustomPhoto: (CustomPuzzle) -> Unit,
-    onSelectMentor: (MentorId) -> Unit,
     onOpenMentors: () -> Unit,
     onClearImportError: () -> Unit,
     modifier: Modifier = Modifier
@@ -240,29 +234,6 @@ fun ParlorGalleryScreen(
             item(span = { GridItemSpan(columns) }) {
                 Spacer(Modifier.height(12.dp))
             }
-        }
-    }
-
-    val setupArtwork = uiState.pendingSetupArtwork
-    if (setupArtwork != null) {
-        ModalBottomSheet(
-            onDismissRequest = onDismissPuzzleSetup,
-            containerColor = MaterialTheme.colorScheme.surface
-        ) {
-            PuzzleSetupSheetContent(
-                artwork = setupArtwork,
-                customThumbnail = if (setupArtwork is CustomPuzzle) uiState.customThumbnails[setupArtwork.id] else null,
-                initialSize = uiState.settings.defaultPuzzleSize,
-                initialRotation = uiState.settings.rotationEnabled,
-                selectedMentor = uiState.settings.selectedMentorId,
-                savedPuzzlesForArtwork = uiState.savedPuzzles.filter { it.artworkId == setupArtwork.id },
-                onResumeSaved = onResumeSavedPuzzle,
-                onSelectMentor = onSelectMentor,
-                onStartPuzzle = { size, rotation ->
-                    onStartPuzzle(setupArtwork, size, rotation)
-                },
-                onDismiss = onDismissPuzzleSetup
-            )
         }
     }
 }

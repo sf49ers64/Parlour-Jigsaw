@@ -44,6 +44,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.model.CustomPuzzle
+import com.example.ui.components.PuzzleSetupSheetContent
 import com.example.ui.screens.*
 import com.example.ui.theme.AllTableFinishes
 import com.example.ui.theme.EmeraldBaizeTable
@@ -124,6 +126,7 @@ fun ParlorJigsawApp(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ParlorHallScaffold(
     viewModel: ParlorViewModel
@@ -252,6 +255,29 @@ private fun ParlorHallScaffold(
             }
         }
     }
+
+    val setupArtwork = uiState.pendingSetupArtwork
+    if (setupArtwork != null) {
+        ModalBottomSheet(
+            onDismissRequest = { viewModel.dismissPuzzleSetup() },
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            PuzzleSetupSheetContent(
+                artwork = setupArtwork,
+                customThumbnail = if (setupArtwork is CustomPuzzle) uiState.customThumbnails[setupArtwork.id] else null,
+                initialSize = uiState.settings.defaultPuzzleSize,
+                initialRotation = uiState.settings.rotationEnabled,
+                selectedMentor = uiState.settings.selectedMentorId,
+                savedPuzzlesForArtwork = uiState.savedPuzzles.filter { it.artworkId == setupArtwork.id },
+                onResumeSaved = { viewModel.resumeSavedPuzzle(it) },
+                onSelectMentor = { viewModel.setSelectedMentor(it) },
+                onStartPuzzle = { size, rotation ->
+                    viewModel.startPuzzle(setupArtwork, size, rotation)
+                },
+                onDismiss = { viewModel.dismissPuzzleSetup() }
+            )
+        }
+    }
 }
 
 @Composable
@@ -273,15 +299,10 @@ private fun ParlorTabBody(
                 extraBottomPadding = extraBottomPadding,
                 uiState = uiState,
                 onOpenPuzzleSetup = { viewModel.openPuzzleSetup(it) },
-                onDismissPuzzleSetup = { viewModel.dismissPuzzleSetup() },
-                onStartPuzzle = { artwork, size, rotation ->
-                    viewModel.startPuzzle(artwork, size, rotation)
-                },
                 onResumeSavedPuzzle = { viewModel.resumeSavedPuzzle(it) },
                 onDeleteSavedPuzzle = { viewModel.deleteSavedPuzzle(it) },
                 onImportPhotoUri = { viewModel.importCustomPhoto(it) },
                 onDeleteCustomPhoto = { viewModel.deleteCustomPhoto(it) },
-                onSelectMentor = { viewModel.setSelectedMentor(it) },
                 onOpenMentors = { viewModel.selectTab(ParlorTab.MENTORS) },
                 onClearImportError = { viewModel.clearImportError() }
             )
