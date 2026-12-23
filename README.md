@@ -28,7 +28,7 @@ Every piece is cut with real interlocking tabs and blanks, and a fresh cut is ma
 - **Pinch to zoom** on big puzzles, with quick zoom presets.
 - **Parlour mentors.** Capt. Redbeard, Lady Evelyn or Prof. Barnaby cheer you on. Tap Hint once to have them point out a good next piece, and again to have them place it for you.
 - **Saves itself.** Leave mid-puzzle and pick up exactly where you left off, with several puzzles on the go at once.
-- **The Parlour soundtrack.** The Grand Parlour Overture plays on the menus; during a puzzle, six gameplay songs play in random order without repeating back-to-back.
+- **The Parlour soundtrack.** The Grand Parlour Overture plays on the menus; during a puzzle, ten gameplay songs play in random order with smooth fade transitions and no back-to-back repeats.
 - **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), haptics, and separate music and sound-effect controls.
 - **No ads, no account, no internet needed.**
 
@@ -69,6 +69,11 @@ Releases are built and published automatically by GitHub Actions:
 About five minutes later, a release called `v<versionName>` appears with the signed APK attached. Pushes that don't change the version are skipped. You can also start a build from the **Actions** tab with **Run workflow**.
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
+
+## What's new in 9.15
+
+- Added four new puzzle tracks — *Conservatory Prelude*, *Mahogany Serenade*, *Teatime Gavotte*, and *Rainy Window Jazz* — expanding the gameplay soundtrack to ten songs.
+- Smooth equal-power fade-out and fade-in transitions between gameplay songs, between the main menu and the puzzle table, and when pausing or resuming.
 
 ## What's new in 9.14
 
