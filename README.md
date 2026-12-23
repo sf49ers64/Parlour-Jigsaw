@@ -144,3 +144,7 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 - Puzzle pictures and mentor portraits use much less memory on high-resolution screens.
 - The 16×16 puzzle is now labelled 256 pieces, which is what it actually has.
 - Renamed to Parlour - Jigsaw; the app drawer shows a clean "Jigsaw".
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 — see [LICENSE](LICENSE) for details.
