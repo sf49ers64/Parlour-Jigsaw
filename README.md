@@ -28,7 +28,7 @@ Every piece is cut with real interlocking tabs and blanks, and a fresh cut is ma
 - **Pinch to zoom** on big puzzles, with quick zoom presets.
 - **Parlour mentors.** Capt. Redbeard, Lady Evelyn or Prof. Barnaby cheer you on. Tap Hint once to have them point out a good next piece, and again to have them place it for you.
 - **Saves itself.** Leave mid-puzzle and pick up exactly where you left off, with several puzzles on the go at once.
-- **The Parlour soundtrack.** The Grand Parlour Overture plays on the menus; during a puzzle, six songs shuffle, or pin your favourite to loop.
+- **The Parlour soundtrack.** The Grand Parlour Overture plays on the menus; during a puzzle, six gameplay songs play in random order without repeating back-to-back.
 - **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), haptics, and separate music and sound-effect controls.
 - **No ads, no account, no internet needed.**
 
@@ -69,6 +69,10 @@ Releases are built and published automatically by GitHub Actions:
 About five minutes later, a release called `v<versionName>` appears with the signed APK attached. Pushes that don't change the version are skipped. You can also start a build from the **Actions** tab with **Run workflow**.
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
+
+## What's new in 9.14
+
+- Removed the song-picker and shuffle buttons from the Table settings menu; gameplay music now always randomizes across all six tracks when a song finishes, while keeping the Grand Parlour Overture on the main menu.
 
 ## What's new in 9.13
 

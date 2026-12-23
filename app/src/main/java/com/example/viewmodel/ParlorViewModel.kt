@@ -6,7 +6,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.audio.ParlorMusicScene
-import com.example.audio.ParlorMusicTrack
 import com.example.audio.ParlorSfx
 import com.example.audio.ParlorSoundEngine
 import com.example.data.JigsawSaveCodec
@@ -91,8 +90,6 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
                 soundEngine.updateSettings(
                     sfxEnabled = settings.sfxEnabled,
                     musicEnabled = settings.musicEnabled,
-                    shuffleEnabled = settings.musicShuffleEnabled,
-                    pinnedTrack = settings.musicTrack,
                     volume = settings.musicVolume
                 )
             }
@@ -169,14 +166,6 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setMusicEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setMusicEnabled(enabled) }
-    }
-
-    fun setMusicTrack(track: ParlorMusicTrack) {
-        viewModelScope.launch { preferencesRepository.setMusicTrack(track) }
-    }
-
-    fun setMusicShuffle(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setMusicShuffle(enabled) }
     }
 
     fun setMusicVolume(volume: Float) {

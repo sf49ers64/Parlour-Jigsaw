@@ -323,8 +323,6 @@ private fun ParlorTabBody(
                 onToggleHaptics = { viewModel.setHapticsEnabled(it) },
                 onToggleSfx = { viewModel.setSfxEnabled(it) },
                 onToggleMusic = { viewModel.setMusicEnabled(it) },
-                onSelectMusicTrack = { viewModel.setMusicTrack(it) },
-                onToggleMusicShuffle = { viewModel.setMusicShuffle(it) },
                 onChangeMusicVolume = { viewModel.setMusicVolume(it) },
                 onToggleRotationDefault = { viewModel.setRotationEnabled(it) },
                 onToggleMentorBanner = { viewModel.setShowMentorBanner(it) }

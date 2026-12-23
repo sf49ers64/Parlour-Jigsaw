@@ -87,17 +87,46 @@ enum class ParlorMusicTrack(
 
     companion object {
         val gameplayTracks: List<ParlorMusicTrack> = entries.filterNot { it.isMenuOnly }
+    }
+}
 
-        fun fromId(id: String): ParlorMusicTrack =
-            gameplayTracks.find { it.id == id } ?: EVENING_WALTZ
+/**
+ * Shuffle-bag queue for the gameplay soundtrack that plays every track once per cycle
+ * and never repeats the immediately preceding track across bag boundaries.
+ */
+internal class GameplayShuffleBag(
+    private val tracks: List<ParlorMusicTrack> = ParlorMusicTrack.gameplayTracks,
+    private val shuffler: (List<ParlorMusicTrack>) -> List<ParlorMusicTrack> = { it.shuffled() }
+) {
+    private val queue = ArrayDeque<ParlorMusicTrack>()
+    var lastTrack: ParlorMusicTrack? = null
+        private set
+
+    fun next(): ParlorMusicTrack {
+        if (queue.isEmpty() || (queue.size == 1 && queue.first() == lastTrack)) {
+            queue.clear()
+            val bag = shuffler(tracks).toMutableList()
+            // Never repeat the immediately preceding track across bag boundaries
+            if (bag.size > 1 && bag.first() == lastTrack) {
+                val first = bag.removeAt(0)
+                bag.add(first)
+            }
+            queue.addAll(bag)
+        }
+        if (queue.size > 1 && queue.first() == lastTrack) {
+            queue.addLast(queue.removeFirst())
+        }
+        val next = queue.removeFirst()
+        lastTrack = next
+        return next
     }
 }
 
 /**
  * Audio engine for Parlour - Jigsaw:
- * - Plays the dedicated non-randomized Grand Parlour Overture on the Main Menu.
- * - Plays a 6-track randomized shuffle-bag soundtrack (or a user-pinned track) during gameplay
- *   from bundled stereo OGG Vorbis assets in res/raw/.
+ * - Plays the dedicated Grand Parlour Overture on the Main Menu.
+ * - Continuously randomizes across all 6 gameplay tracks from bundled stereo OGG Vorbis assets
+ *   in res/raw/, advancing to a different random track whenever a song finishes.
  * - Synthesizes tabletop SFX (piece pickups, snaps, chimes, fanfares) via AudioTrack.
  */
 class ParlorSoundEngine(context: Context) {
@@ -125,16 +154,11 @@ class ParlorSoundEngine(context: Context) {
     @Volatile
     private var musicVolume: Float = 0.45f
     @Volatile
-    private var shuffleEnabled: Boolean = true
-    @Volatile
-    private var pinnedGameplayTrack: ParlorMusicTrack = ParlorMusicTrack.EVENING_WALTZ
-    @Volatile
     private var currentScene: ParlorMusicScene = ParlorMusicScene.MAIN_MENU
     @Volatile
     private var appInForeground: Boolean = true
 
-    private val shuffleQueue = ArrayDeque<ParlorMusicTrack>()
-    private var lastGameplayTrack: ParlorMusicTrack? = null
+    private val shuffleBag = GameplayShuffleBag()
     private var activeTrack: ParlorMusicTrack? = null
     private var mediaPlayer: MediaPlayer? = null
     private val sfxCache = HashMap<ParlorSfx, ShortArray>()
@@ -155,25 +179,18 @@ class ParlorSoundEngine(context: Context) {
     fun updateSettings(
         sfxEnabled: Boolean,
         musicEnabled: Boolean,
-        shuffleEnabled: Boolean,
-        pinnedTrack: ParlorMusicTrack,
         volume: Float
     ) {
-        val safePinned = if (pinnedTrack.isMenuOnly) ParlorMusicTrack.EVENING_WALTZ else pinnedTrack
         val musicToggled = this.musicEnabled != musicEnabled
-        val shuffleChanged = this.shuffleEnabled != shuffleEnabled
-        val pinnedChanged = this.pinnedGameplayTrack != safePinned
 
         this.sfxEnabled = sfxEnabled
         this.musicEnabled = musicEnabled
-        this.shuffleEnabled = shuffleEnabled
-        this.pinnedGameplayTrack = safePinned
         this.musicVolume = volume.coerceIn(0f, 1f)
 
-        music { applySettingsChange(musicToggled, shuffleChanged, pinnedChanged) }
+        music { applySettingsChange(musicToggled) }
     }
 
-    private fun applySettingsChange(musicToggled: Boolean, shuffleChanged: Boolean, pinnedChanged: Boolean) {
+    private fun applySettingsChange(musicToggled: Boolean) {
         synchronized(lock) {
             runCatching { mediaPlayer?.setVolume(this.musicVolume, this.musicVolume) }
         }
@@ -185,23 +202,11 @@ class ParlorSoundEngine(context: Context) {
 
         val needsTrackSwitch = when (currentScene) {
             ParlorMusicScene.MAIN_MENU -> musicToggled || mediaPlayer == null || activeTrack != ParlorMusicTrack.GRAND_OVERTURE
-            ParlorMusicScene.GAMEPLAY -> {
-                musicToggled ||
-                    mediaPlayer == null ||
-                    (shuffleChanged && !shuffleEnabled) ||
-                    (!shuffleEnabled && pinnedChanged) ||
-                    (shuffleChanged && shuffleEnabled && activeTrack == null)
-            }
+            ParlorMusicScene.GAMEPLAY -> musicToggled || mediaPlayer == null
         }
 
         if (needsTrackSwitch) {
             startMusicForCurrentScene(forceNextShuffle = false)
-        } else if (currentScene == ParlorMusicScene.GAMEPLAY && shuffleChanged) {
-            // Toggling shuffle back on while already playing a gameplay song: keep playing smoothly
-            // and let completion advance into the randomized queue instead of cutting off mid-phrase.
-            synchronized(lock) {
-                runCatching { mediaPlayer?.isLooping = !shuffleEnabled }
-            }
         }
     }
 
@@ -210,7 +215,7 @@ class ParlorSoundEngine(context: Context) {
         currentScene = scene
         if (!musicEnabled || !appInForeground) return
 
-        if (sceneChanged || (scene == ParlorMusicScene.GAMEPLAY && pickFreshGameplayTrack && shuffleEnabled)) {
+        if (sceneChanged || (scene == ParlorMusicScene.GAMEPLAY && pickFreshGameplayTrack)) {
             music { startMusicForCurrentScene(forceNextShuffle = true) }
         }
     }
@@ -226,8 +231,7 @@ class ParlorSoundEngine(context: Context) {
                     val mp = mediaPlayer
                     val wanted = when (currentScene) {
                         ParlorMusicScene.MAIN_MENU -> activeTrack == ParlorMusicTrack.GRAND_OVERTURE
-                        ParlorMusicScene.GAMEPLAY -> activeTrack != null && activeTrack != ParlorMusicTrack.GRAND_OVERTURE &&
-                            (shuffleEnabled || activeTrack == pinnedGameplayTrack)
+                        ParlorMusicScene.GAMEPLAY -> activeTrack?.let { !it.isMenuOnly } == true
                     }
                     if (mp != null && wanted) {
                         runCatching { mp.setVolume(musicVolume, musicVolume); mp.start() }.isSuccess
@@ -267,18 +271,7 @@ class ParlorSoundEngine(context: Context) {
 
     private fun nextShuffledGameplayTrack(): ParlorMusicTrack {
         synchronized(lock) {
-            if (shuffleQueue.isEmpty()) {
-                val bag = ParlorMusicTrack.gameplayTracks.shuffled().toMutableList()
-                // Never repeat the immediately preceding track across bag boundaries
-                if (bag.size > 1 && bag.first() == lastGameplayTrack) {
-                    val first = bag.removeAt(0)
-                    bag.add(first)
-                }
-                shuffleQueue.addAll(bag)
-            }
-            val next = shuffleQueue.removeFirst()
-            lastGameplayTrack = next
-            return next
+            return shuffleBag.next()
         }
     }
 
@@ -292,18 +285,13 @@ class ParlorSoundEngine(context: Context) {
                 shouldLoop = true
             }
             ParlorMusicScene.GAMEPLAY -> {
-                if (shuffleEnabled) {
-                    val current = activeTrack
-                    targetTrack = if (!forceNextShuffle && current != null && !current.isMenuOnly) {
-                        current
-                    } else {
-                        nextShuffledGameplayTrack()
-                    }
-                    shouldLoop = false
+                val current = activeTrack
+                targetTrack = if (!forceNextShuffle && current != null && !current.isMenuOnly) {
+                    current
                 } else {
-                    targetTrack = pinnedGameplayTrack
-                    shouldLoop = true
+                    nextShuffledGameplayTrack()
                 }
+                shouldLoop = false
             }
         }
 
@@ -333,8 +321,7 @@ class ParlorSoundEngine(context: Context) {
                         mediaPlayer === completed &&
                             musicEnabled &&
                             appInForeground &&
-                            currentScene == ParlorMusicScene.GAMEPLAY &&
-                            shuffleEnabled
+                            currentScene == ParlorMusicScene.GAMEPLAY
                     }
                     if (shouldAdvance) {
                         music { startMusicForCurrentScene(forceNextShuffle = true) }
