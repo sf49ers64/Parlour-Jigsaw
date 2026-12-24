@@ -133,6 +133,17 @@ fun computeBoardMaxPan(
     return Offset(maxX, maxY)
 }
 
+internal fun isPointOverLockedPiece(
+    state: JigsawPuzzleState,
+    normX: Float,
+    normY: Float
+): Boolean {
+    if (normX < 0f || normX >= 1f || normY < 0f || normY >= 1f) return false
+    val col = (normX * state.size.cols).toInt().coerceIn(0, state.size.cols - 1)
+    val row = (normY * state.size.rows).toInt().coerceIn(0, state.size.rows - 1)
+    return state.lockedBoardPieces.any { it.col == col && it.row == row }
+}
+
 /**
  * Interactive framed Jigsaw Board workspace.
  * Fills the full available parlor tabletop viewport so the puzzle sits larger at 1x
@@ -329,9 +340,12 @@ fun JigsawBoardWorkspace(
                                         piece.boardY * matH - downUnscaledY
                                     ) <= hitRadiusPx
                                 }
+                            val hitLocked = hitLoose == null &&
+                                isPointOverLockedPiece(currentState, downNorm.x, downNorm.y)
 
                             var draggingLoose = false
                             var panningBoard = false
+                            var movedPastSlop = false
                             var pinching = false
                             var prevPinchDist = 0f
                             var prevPinchCentroid = Offset.Zero
@@ -401,7 +415,7 @@ fun JigsawBoardWorkspace(
                                         if (draggingLoose && hitLoose != null) {
                                             draggingLoose = false
                                             currentOnEndDragBoard(currentRoot)
-                                        } else if (!panningBoard) {
+                                        } else if (!panningBoard && !movedPastSlop) {
                                             if (hitLoose != null) {
                                                 currentOnTapLoose(hitLoose.id)
                                             } else {
@@ -413,6 +427,9 @@ fun JigsawBoardWorkspace(
                                     }
 
                                     val totalDist = (change.position - down.position).getDistance()
+                                    if (totalDist > slop) {
+                                        movedPastSlop = true
+                                    }
                                     if (hitLoose != null) {
                                         if (!draggingLoose && totalDist > slop) {
                                             draggingLoose = true
@@ -440,7 +457,7 @@ fun JigsawBoardWorkspace(
                                             lastRootPos = currentRoot
                                             currentOnMoveDragBoard(currentRoot)
                                         }
-                                    } else if (currentZoom > 1.01f) {
+                                    } else if (currentZoom > 1.01f && !hitLocked) {
                                         if (!panningBoard && totalDist > slop) {
                                             panningBoard = true
                                         }

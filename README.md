@@ -70,6 +70,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.16
+
+- Completed (locked) pieces stay stationary when dragged with one finger while zoomed in, instead of panning the board. Two-finger pinch-zoom and pan still work anywhere, and single-finger pan still works on empty board space.
+
 ## What's new in 9.15
 
 - Added four new puzzle tracks — *Conservatory Prelude*, *Mahogany Serenade*, *Teatime Gavotte*, and *Rainy Window Jazz* — expanding the gameplay soundtrack to ten songs.
