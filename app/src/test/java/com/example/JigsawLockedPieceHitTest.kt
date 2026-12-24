@@ -1,32 +1,33 @@
 package com.example
 
-import com.example.engine.JigsawEngine
-import com.example.engine.PuzzleSize
-import com.example.ui.boards.isPointOverLockedPiece
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import com.example.ui.boards.computeBoardMaxPan
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class JigsawLockedPieceHitTest {
 
     @Test
-    fun `detects locked piece cells and ignores empty cells and surrounding felt`() {
-        val initial = JigsawEngine.createPuzzle(
-            puzzleId = "lock_hit_test",
-            puzzleTitle = "Lock Hit",
-            size = PuzzleSize.PIECES_9,
-            rotationEnabled = false,
-            seed = 42L
-        )
-        val topLeft = initial.pieces.first { it.row == 0 && it.col == 0 }
-        val lockedState = JigsawEngine.lockPieceInPlace(initial, topLeft.id, incrementStreak = false).state
+    fun `board pan bounds stay flush to viewport edges with zero gap`() {
+        val viewportW = 1000f
+        val viewportH = 1400f
+        val matW = 980f
+        val matH = 980f
 
-        // Center of locked cell (0, 0) on a 3x3 board
-        assertTrue(isPointOverLockedPiece(lockedState, 1f / 6f, 1f / 6f))
-        // Empty adjacent cell (0, 1)
-        assertFalse(isPointOverLockedPiece(lockedState, 3f / 6f, 1f / 6f))
-        // Outside the mat on the surrounding table felt
-        assertFalse(isPointOverLockedPiece(lockedState, -0.1f, 0.2f))
-        assertFalse(isPointOverLockedPiece(lockedState, 1.05f, 0.2f))
+        // At 1x zoom, no panning
+        val pan1x = computeBoardMaxPan(viewportW, viewportH, matW, matH, zoom = 1f)
+        assertEquals(0f, pan1x.x, 1e-4f)
+        assertEquals(0f, pan1x.y, 1e-4f)
+
+        // At 1.2x zoom on a tall portrait viewport, mat is wider than viewport but still shorter than height
+        val pan12x = computeBoardMaxPan(viewportW, viewportH, matW, matH, zoom = 1.2f)
+        assertEquals((980f * 1.2f - 1000f) * 0.5f, pan12x.x, 1e-4f)
+        assertEquals(0f, pan12x.y, 1e-4f)
+
+        // At 2.8x zoom, mat edges stop flush against viewport border (rendered top/left == 0f)
+        val pan28x = computeBoardMaxPan(viewportW, viewportH, matW, matH, zoom = 2.8f)
+        val renderedLeft = viewportW * 0.5f - (matW * 2.8f) * 0.5f + pan28x.x
+        val renderedTop = viewportH * 0.5f - (matH * 2.8f) * 0.5f + pan28x.y
+        assertEquals(0f, renderedLeft, 1e-4f)
+        assertEquals(0f, renderedTop, 1e-4f)
     }
 }

@@ -86,7 +86,6 @@ fun ActiveJigsawTableScreen(
     }
     val maxBoardZoom = if (puzzle.size.maxDim >= 16) 4.5f else 3.2f
     val fingerTrayLiftPx = with(density) { 24.dp.toPx() }
-    val panEdgeCushionPx = with(density) { 20.dp.toPx() }
 
     fun triggerTapHaptic() {
         if (settings.hapticsEnabled) {
@@ -340,8 +339,7 @@ fun ActiveJigsawTableScreen(
                                             viewportHeight = boardMetrics.viewportRectInRoot.height,
                                             matWidth = boardMetrics.matRectInViewport.width,
                                             matHeight = boardMetrics.matRectInViewport.height,
-                                            zoom = nextStep,
-                                            edgeCushionPx = panEdgeCushionPx
+                                            zoom = nextStep
                                         )
                                         panOffset = Offset(
                                             panOffset.x.coerceIn(-maxPan.x, maxPan.x),
