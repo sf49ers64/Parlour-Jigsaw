@@ -28,7 +28,7 @@ Every piece is cut with real interlocking tabs and blanks, and a fresh cut is ma
 - **Pinch to zoom** on big puzzles, with quick zoom presets.
 - **Parlour mentors.** Capt. Redbeard, Lady Evelyn or Prof. Barnaby cheer you on. Tap Hint once to have them point out a good next piece, and again to have them place it for you.
 - **Saves itself.** Leave mid-puzzle and pick up exactly where you left off, with several puzzles on the go at once.
-- **The Parlour soundtrack.** The Grand Parlour Overture plays on the menus; during a puzzle, ten gameplay songs play in random order with smooth fade transitions and no back-to-back repeats.
+- **The Parlour soundtrack.** The Grand Parlour Overture plays on the menus; during a puzzle, twelve full-length public-domain classical piano and guitar pieces (~44 minutes total) play in random order with smooth fade transitions and no back-to-back repeats.
 - **Make it yours.** Four table finishes (Emerald Baize, Crimson Velvet, Admiralty Navy, Walnut Study), haptics, and separate music and sound-effect controls.
 - **No ads, no account, no internet needed.**
 
@@ -69,6 +69,11 @@ Releases are built and published automatically by GitHub Actions:
 About five minutes later, a release called `v<versionName>` appears with the signed APK attached. Pushes that don't change the version are skipped. You can also start a build from the **Actions** tab with **Run workflow**.
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
+
+## What's new in 9.19
+
+- Replaced the short gameplay music loops with 12 full-length public-domain classical pieces (~44 minutes total, 100% offline, sourced from Public Domain Mutopia Project scores) including works by Satie, Debussy, Chopin, Bach, Schubert, Beethoven, Schumann, Mendelssohn, and Brahms.
+- Kept the Grand Parlour Overture as the main-menu theme.
 
 ## What's new in 9.18
 

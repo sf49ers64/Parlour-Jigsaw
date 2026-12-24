@@ -48,65 +48,77 @@ enum class ParlorMusicTrack(
         rawResId = R.raw.music_menu_grand_overture,
         isMenuOnly = true
     ),
-    EVENING_WALTZ(
-        id = "waltz",
-        displayName = "Evening Waltz",
-        subtitle = "Warm felt-piano chamber 3/4",
-        rawResId = R.raw.music_game_01_evening_waltz
+    SATIE_GYMNOPEDIE_1(
+        id = "satie_gymnopedie_1",
+        displayName = "Gymnopédie No. 1",
+        subtitle = "Erik Satie — gentle solo parlour piano",
+        rawResId = R.raw.music_classic_01_satie_gymnopedie_1
     ),
-    FIRESIDE_PARLOR(
-        id = "parlor",
-        displayName = "Fireside Ragtime",
-        subtitle = "Breezy vintage Hoyle parlour stride",
-        rawResId = R.raw.music_game_02_fireside_ragtime
+    DEBUSSY_CLAIR_DE_LUNE(
+        id = "debussy_clair_de_lune",
+        displayName = "Clair de Lune",
+        subtitle = "Claude Debussy — Suite bergamasque",
+        rawResId = R.raw.music_classic_02_debussy_clair_de_lune
     ),
-    VELVET_NOCTURNE(
-        id = "nocturne",
-        displayName = "Velvet Nocturne",
-        subtitle = "Mellow late-night Rhodes jazz lounge",
-        rawResId = R.raw.music_game_03_velvet_nocturne
+    DEBUSSY_ARABESQUE_1(
+        id = "debussy_arabesque_1",
+        displayName = "Première Arabesque",
+        subtitle = "Claude Debussy — flowing impressionist piano",
+        rawResId = R.raw.music_classic_03_debussy_arabesque_1
     ),
-    EMERALD_BOSSA(
-        id = "bossa",
-        displayName = "Emerald Bossa",
-        subtitle = "Sunlit nylon-guitar & vibraphone groove",
-        rawResId = R.raw.music_game_04_emerald_bossa
+    CHOPIN_RAINDROP_PRELUDE(
+        id = "chopin_raindrop_prelude",
+        displayName = "Raindrop Prelude, Op. 28 No. 15",
+        subtitle = "Frédéric Chopin — lyrical solo piano",
+        rawResId = R.raw.music_classic_04_chopin_raindrop_prelude
     ),
-    CANDLELIGHT_MINUET(
-        id = "minuet",
-        displayName = "Candlelight Minuet",
-        subtitle = "Delicate 3/4 baroque parlour minuet",
-        rawResId = R.raw.music_game_05_candlelight_minuet
+    BACH_PRELUDE_C_GUITAR(
+        id = "bach_prelude_c_guitar",
+        displayName = "Prelude in C Major, BWV 846",
+        subtitle = "J. S. Bach — classical nylon guitar duo",
+        rawResId = R.raw.music_classic_05_bach_prelude_c_guitar
     ),
-    BRASS_LAMP_SWING(
-        id = "swing",
-        displayName = "Brass Lamp Swing",
-        subtitle = "Upbeat vintage club vibraphone swing",
-        rawResId = R.raw.music_game_06_brass_lamp_swing
+    SCHUBERT_IMPROMPTU_GB(
+        id = "schubert_impromptu_gb",
+        displayName = "Impromptu in G-flat Major, D. 899 No. 3",
+        subtitle = "Franz Schubert — serene rippling piano",
+        rawResId = R.raw.music_classic_06_schubert_impromptu_gb
     ),
-    CONSERVATORY_PRELUDE(
-        id = "conservatory",
-        displayName = "Conservatory Prelude",
-        subtitle = "Sunlit nylon guitar, piano & lyrical cello in 3/4",
-        rawResId = R.raw.music_game_07_conservatory_prelude
+    BEETHOVEN_PATHETIQUE_ADAGIO(
+        id = "beethoven_pathetique_adagio",
+        displayName = "Pathétique Sonata: Adagio cantabile",
+        subtitle = "Ludwig van Beethoven — Sonata No. 8, Mvt. II",
+        rawResId = R.raw.music_classic_07_beethoven_pathetique_adagio
     ),
-    MAHOGANY_SERENADE(
-        id = "serenade",
-        displayName = "Mahogany Serenade",
-        subtitle = "Late-evening Rhodes, vibraphone & warm strings",
-        rawResId = R.raw.music_game_08_mahogany_serenade
+    BEETHOVEN_MOONLIGHT_ADAGIO(
+        id = "beethoven_moonlight_adagio",
+        displayName = "Moonlight Sonata: Adagio sostenuto",
+        subtitle = "Ludwig van Beethoven — Sonata No. 14, Mvt. I",
+        rawResId = R.raw.music_classic_08_beethoven_moonlight_adagio
     ),
-    TEATIME_GAVOTTE(
-        id = "gavotte",
-        displayName = "Teatime Gavotte",
-        subtitle = "Playful flute, clarinet & pizzicato chamber dance",
-        rawResId = R.raw.music_game_09_teatime_gavotte
+    SCHUMANN_TRAUMEREI(
+        id = "schumann_traumerei",
+        displayName = "Träumerei, Op. 15 No. 7",
+        subtitle = "Robert Schumann — Kinderszenen",
+        rawResId = R.raw.music_classic_09_schumann_traumerei
     ),
-    RAINY_WINDOW_JAZZ(
-        id = "rainy_jazz",
-        displayName = "Rainy Window Jazz",
-        subtitle = "Cozy hollow-body guitar, Rhodes & brushed swing",
-        rawResId = R.raw.music_game_10_rainy_window_jazz
+    MENDELSSOHN_VENETIAN_BOAT(
+        id = "mendelssohn_venetian_boat",
+        displayName = "Venetian Boat Song, Op. 30 No. 6",
+        subtitle = "Felix Mendelssohn — Songs Without Words",
+        rawResId = R.raw.music_classic_10_mendelssohn_venetian_boat
+    ),
+    SATIE_GYMNOPEDIE_3(
+        id = "satie_gymnopedie_3",
+        displayName = "Gymnopédie No. 3",
+        subtitle = "Erik Satie — meditative solo piano",
+        rawResId = R.raw.music_classic_11_satie_gymnopedie_3
+    ),
+    BRAHMS_INTERMEZZO_118_2(
+        id = "brahms_intermezzo_118_2",
+        displayName = "Intermezzo in A Major, Op. 118 No. 2",
+        subtitle = "Johannes Brahms — warm late-romantic piano",
+        rawResId = R.raw.music_classic_12_brahms_intermezzo_118_2
     );
 
     companion object {
@@ -164,8 +176,9 @@ internal class GameplayShuffleBag(
 /**
  * Audio engine for Parlour - Jigsaw:
  * - Plays the dedicated Grand Parlour Overture on the Main Menu.
- * - Continuously randomizes across all 10 gameplay tracks from bundled stereo OGG Vorbis assets
- *   in res/raw/, smoothly fading out near the end of each song and fading in the next.
+ * - Continuously randomizes across all 12 public-domain classical gameplay tracks from bundled
+ *   stereo OGG Vorbis assets in res/raw/, smoothly fading out near the end of each piece and
+ *   fading in the next.
  * - Synthesizes tabletop SFX (piece pickups, snaps, chimes, fanfares) via AudioTrack.
  */
 class ParlorSoundEngine(context: Context) {

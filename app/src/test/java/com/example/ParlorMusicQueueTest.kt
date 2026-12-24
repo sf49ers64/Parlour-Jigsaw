@@ -12,8 +12,8 @@ import org.junit.Test
 class ParlorMusicQueueTest {
 
     @Test
-    fun `includes all ten gameplay tracks and excludes the main menu overture`() {
-        assertEquals(10, ParlorMusicTrack.gameplayTracks.size)
+    fun `includes all twelve classical gameplay tracks and excludes the main menu overture`() {
+        assertEquals(12, ParlorMusicTrack.gameplayTracks.size)
         assertFalse(ParlorMusicTrack.gameplayTracks.contains(ParlorMusicTrack.GRAND_OVERTURE))
         assertFalse(ParlorMusicTrack.gameplayTracks.any { it.isMenuOnly })
     }
@@ -23,7 +23,7 @@ class ParlorMusicQueueTest {
         val bag = GameplayShuffleBag(
             shuffler = { it } // deterministic order forces worst-case boundary collision if unhandled
         )
-        val played = (1..30).map { bag.next() }
+        val played = (1..36).map { bag.next() }
         for (i in 1 until played.size) {
             assertNotEquals("Track repeated at index $i", played[i - 1], played[i])
         }
