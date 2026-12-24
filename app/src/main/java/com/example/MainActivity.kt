@@ -325,7 +325,10 @@ private fun ParlorTabBody(
                 onToggleMusic = { viewModel.setMusicEnabled(it) },
                 onChangeMusicVolume = { viewModel.setMusicVolume(it) },
                 onToggleRotationDefault = { viewModel.setRotationEnabled(it) },
-                onToggleMentorBanner = { viewModel.setShowMentorBanner(it) }
+                onToggleMentorBanner = { viewModel.setShowMentorBanner(it) },
+                onInstallExpansionPack = { viewModel.installExpansionPack(it) },
+                onRemoveExpansionPack = { viewModel.removeExpansionPack(it) },
+                onDismissPackMessage = { viewModel.clearPackMessage() }
             )
         }
     }

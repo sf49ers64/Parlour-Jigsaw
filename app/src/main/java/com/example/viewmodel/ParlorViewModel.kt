@@ -14,6 +14,8 @@ import com.example.data.ParlorSettings
 import com.example.data.SavedPuzzleSummary
 import com.example.engine.JigsawBitmapSlicer
 import com.example.engine.JigsawEngine
+import com.example.data.ExpansionPackStore
+import com.example.model.ExpansionPack
 import com.example.engine.TableBounds
 import com.example.engine.JigsawPuzzleState
 import com.example.engine.PlacementOutcome
@@ -57,6 +59,11 @@ data class ParlorUiState(
     val selectedTab: ParlorTab = ParlorTab.GALLERY,
     val customPuzzles: List<CustomPuzzle> = emptyList(),
     val customThumbnails: Map<String, ImageBitmap> = emptyMap(),
+    /** Installed expansion packs, shown in the Parlour Collection. */
+    val expansionPacks: List<ExpansionPack> = emptyList(),
+    val isInstallingPack: Boolean = false,
+    /** Result of the last pack install or removal, shown on the Table page. */
+    val packMessage: String? = null,
     val savedPuzzles: List<SavedPuzzleSummary> = emptyList(),
     val isImportingPhoto: Boolean = false,
     val importError: String? = null,
@@ -74,6 +81,7 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
     private val appContext = application.applicationContext
     private val preferencesRepository = ParlorPreferencesRepository(appContext)
     private val soundEngine = ParlorSoundEngine(appContext)
+    private val expansionPackStore = ExpansionPackStore(appContext)
 
     private val _uiState = MutableStateFlow(ParlorUiState())
     val uiState: StateFlow<ParlorUiState> = _uiState.asStateFlow()
@@ -107,6 +115,7 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
                 }
         }
         refreshCustomPuzzles()
+        refreshExpansionPacks()
         refreshSavedPuzzles()
     }
 
@@ -195,6 +204,66 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
 
     fun clearImportError() {
         _uiState.update { it.copy(importError = null) }
+    }
+
+    // --- EXPANSION PACKS ---
+
+    fun refreshExpansionPacks() {
+        viewModelScope.launch {
+            val packs = expansionPackStore.loadPacks()
+            _uiState.update { it.copy(expansionPacks = packs) }
+        }
+    }
+
+    fun installExpansionPack(uri: Uri) {
+        if (_uiState.value.isInstallingPack) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isInstallingPack = true, packMessage = null) }
+            val result = expansionPackStore.install(uri)
+            val packs = expansionPackStore.loadPacks()
+            val message = when (result) {
+                is ExpansionPackStore.InstallResult.Installed -> {
+                    soundEngine.playSfx(ParlorSfx.CROWN_OR_BONUS)
+                    val count = result.pack.pictures.size
+                    buildString {
+                        append(if (result.replaced) "Updated " else "Installed ")
+                        append("\"").append(result.pack.name).append("\": ")
+                        append(count).append(if (count == 1) " picture" else " pictures")
+                        append(" added to the Parlour Collection.")
+                        if (result.skipped > 0) {
+                            append(" Skipped ").append(result.skipped)
+                            append(if (result.skipped == 1) " file that wasn't a picture." else " files that weren't pictures.")
+                        }
+                    }
+                }
+                is ExpansionPackStore.InstallResult.Failed -> result.message
+            }
+            _uiState.update { it.copy(expansionPacks = packs, isInstallingPack = false, packMessage = message) }
+        }
+    }
+
+    fun removeExpansionPack(pack: ExpansionPack) {
+        viewModelScope.launch {
+            expansionPackStore.remove(pack)
+            pack.pictures.forEach { preferencesRepository.deleteSavedPuzzlesForArtwork(it.id) }
+            val packs = expansionPackStore.loadPacks()
+            val updatedSaves = preferencesRepository.loadSavedPuzzleSummaries()
+            val removedIds = pack.pictures.map { it.id }.toSet()
+            _uiState.update { state ->
+                val clearActive = state.activeSession?.artwork?.id in removedIds
+                state.copy(
+                    expansionPacks = packs,
+                    savedPuzzles = updatedSaves,
+                    activeSession = if (clearActive) null else state.activeSession,
+                    isOnPuzzleTable = if (clearActive) false else state.isOnPuzzleTable,
+                    packMessage = "Removed \"${pack.name}\"."
+                )
+            }
+        }
+    }
+
+    fun clearPackMessage() {
+        _uiState.update { it.copy(packMessage = null) }
     }
 
     // --- CUSTOM PHOTO IMPORT ---
@@ -359,6 +428,7 @@ class ParlorViewModel(application: Application) : AndroidViewModel(application) 
 
             val artwork: PuzzleArtwork? = if (summary.isCustomArtwork) {
                 val existing = _uiState.value.customPuzzles.find { it.id == summary.artworkId }
+                    ?: _uiState.value.expansionPacks.flatMap { it.pictures }.find { it.id == summary.artworkId }
                 if (existing != null) {
                     existing
                 } else {

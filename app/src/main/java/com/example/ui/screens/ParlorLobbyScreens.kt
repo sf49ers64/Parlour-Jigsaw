@@ -49,6 +49,7 @@ import com.example.data.SavedPuzzleSummary
 import com.example.model.*
 import com.example.ui.components.CuratedPuzzleCard
 import com.example.ui.components.CustomPuzzleCard
+import com.example.ui.components.ExpansionPuzzleCard
 import com.example.ui.components.ParlorHeroBanner
 import com.example.ui.components.SavedPuzzleCard
 import com.example.ui.theme.*
@@ -228,6 +229,41 @@ fun ParlorGalleryScreen(
                     isCompleted = puzzle.id in uiState.settings.completedArtworkIds,
                     onSelect = { onOpenPuzzleSetup(puzzle) }
                 )
+            }
+
+            // Installed expansion packs, each under its own heading
+            uiState.expansionPacks.forEach { pack ->
+                item(key = "pack_header_${pack.id}", span = { GridItemSpan(columns) }) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = pack.name,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        Text(
+                            text = "${pack.pictures.size} Pictures",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
+                }
+                items(pack.pictures, key = { it.id }) { picture ->
+                    ExpansionPuzzleCard(
+                        puzzle = picture,
+                        isCompleted = picture.id in uiState.settings.completedArtworkIds,
+                        onSelect = { onOpenPuzzleSetup(picture) }
+                    )
+                }
             }
 
             item(span = { GridItemSpan(columns) }) {
@@ -635,6 +671,9 @@ fun TableSettingsScreen(
     onChangeMusicVolume: (Float) -> Unit,
     onToggleRotationDefault: (Boolean) -> Unit,
     onToggleMentorBanner: (Boolean) -> Unit,
+    onInstallExpansionPack: (Uri) -> Unit = {},
+    onRemoveExpansionPack: (ExpansionPack) -> Unit = {},
+    onDismissPackMessage: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val settings = uiState.settings
@@ -838,6 +877,15 @@ fun TableSettingsScreen(
         item {
             EveningPuzzleLedgerCard(uiState = uiState)
         }
+
+        item {
+            ExpansionPacksCard(
+                uiState = uiState,
+                onInstall = onInstallExpansionPack,
+                onRemove = onRemoveExpansionPack,
+                onDismissMessage = onDismissPackMessage
+            )
+        }
     }
 }
 
@@ -863,6 +911,139 @@ private fun SettingsToggleRow(
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun ExpansionPacksCard(
+    uiState: ParlorUiState,
+    onInstall: (Uri) -> Unit,
+    onRemove: (ExpansionPack) -> Unit,
+    onDismissMessage: () -> Unit
+) {
+    // Android's file picker: no storage permission needed
+    val zipPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onInstall(uri)
+    }
+    var packToRemove by remember { mutableStateOf<ExpansionPack?>(null) }
+
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(Icons.Rounded.Collections, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    text = "Expansion Packs",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Text(
+                text = "Add a zip of pictures to the Parlour Collection. Each picture is named after its file.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            uiState.expansionPacks.forEach { pack ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = pack.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "${pack.pictures.size} pictures",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(
+                        onClick = { packToRemove = pack },
+                        modifier = Modifier.testTag("remove_pack_${pack.id}")
+                    ) {
+                        Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove ${pack.name}")
+                    }
+                }
+            }
+
+            Button(
+                onClick = {
+                    zipPicker.launch(
+                        arrayOf("application/zip", "application/x-zip-compressed", "application/x-zip", "multipart/x-zip", "application/octet-stream")
+                    )
+                },
+                enabled = !uiState.isInstallingPack,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BrassGold, contentColor = ParlorEspresso),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("install_expansion_pack")
+            ) {
+                if (uiState.isInstallingPack) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = ParlorEspresso
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text("Installing…", maxLines = 1)
+                } else {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Install Expansion Pack", maxLines = 1, softWrap = false)
+                }
+            }
+
+            uiState.packMessage?.let { message ->
+                Surface(
+                    color = BrassGoldContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.5f)),
+                    onClick = onDismissMessage
+                ) {
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFF3E6C8),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp)
+                    )
+                }
+            }
+        }
+    }
+
+    packToRemove?.let { pack ->
+        AlertDialog(
+            onDismissRequest = { packToRemove = null },
+            title = { Text("Remove ${pack.name}?") },
+            text = { Text("Its ${pack.pictures.size} pictures leave the Parlour Collection, along with any saved puzzles made from them.") },
+            confirmButton = {
+                TextButton(onClick = { onRemove(pack); packToRemove = null }) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { packToRemove = null }) { Text("Cancel") }
+            }
+        )
     }
 }
 

@@ -70,6 +70,13 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.20
+
+- **Expansion packs:** on the Table page, under the Evening Puzzle Ledger, **Install Expansion Pack** adds a zip of pictures to the Parlour Collection. Each pack gets its own heading, named after the zip ("Winter_Pack.zip" → Winter Pack).
+- Each picture is titled from its file name, with any leading number dropped ("07 Venetian Twilight.jpg" → Venetian Twilight); numbers set the order.
+- Pictures are cropped square and kept in the app, so the zip can be deleted afterwards. Installing a zip with the same name updates that pack; each pack can be removed from the Table page.
+- Anything in the zip that isn't a picture is skipped.
+
 ## What's new in 9.19
 
 - Replaced the short gameplay music loops with 12 full-length public-domain classical pieces (~44 minutes total, 100% offline, sourced from Public Domain Mutopia Project scores) including works by Satie, Debussy, Chopin, Bach, Schubert, Beethoven, Schumann, Mendelssohn, and Brahms.

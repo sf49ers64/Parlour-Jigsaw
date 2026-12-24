@@ -92,7 +92,44 @@ object JigsawBitmapSlicer {
         } catch (_: Throwable) {
             return false
         }
+        return saveSquare(raw, destFilePath)
+    }
 
+    /**
+     * Decodes an image held in memory (e.g. read out of an expansion pack zip), crops it square and
+     * saves it like an imported photo. Returns false if the bytes aren't a readable picture.
+     */
+    fun decodeAndSaveImageBytes(bytes: ByteArray, destFilePath: String): Boolean {
+        val raw: Bitmap = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val source = ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))
+                ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                    decoder.isMutableRequired = false
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                    val maxDim = maxOf(info.size.width, info.size.height)
+                    if (maxDim > 2048) {
+                        val scale = 2048f / maxDim.toFloat()
+                        decoder.setTargetSize(
+                            (info.size.width * scale).roundToInt().coerceAtLeast(1),
+                            (info.size.height * scale).roundToInt().coerceAtLeast(1)
+                        )
+                    }
+                }
+            } else {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                var sample = 1
+                while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 2048) sample *= 2
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+                    ?: return false
+            }
+        } catch (_: Throwable) {
+            return false
+        }
+        return saveSquare(raw, destFilePath)
+    }
+
+    private fun saveSquare(raw: Bitmap, destFilePath: String): Boolean {
         val square = centerCropSquare(raw, MASTER_SIZE_PX)
         if (square !== raw) raw.recycle()
         return try {

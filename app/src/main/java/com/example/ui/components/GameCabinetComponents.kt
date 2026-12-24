@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.SavedPuzzleSummary
+import com.example.engine.JigsawBitmapSlicer
 import com.example.engine.PuzzleSize
 import com.example.model.CuratedPuzzle
 import com.example.model.CuratedPuzzles
@@ -57,6 +58,37 @@ private object CuratedThumbnailCache {
 
     fun put(@DrawableRes resId: Int, bitmap: ImageBitmap) {
         cache.put(resId, bitmap)
+    }
+}
+
+private object FileThumbnailCache {
+    private val cache = LruCache<String, ImageBitmap>(48)
+    fun get(path: String): ImageBitmap? = cache.get(path)
+    fun put(path: String, bitmap: ImageBitmap) { cache.put(path, bitmap) }
+}
+
+/** Loads a small thumbnail of a picture saved in app storage, off the main thread and cached. */
+@Composable
+fun FileThumbnailImage(
+    filePath: String,
+    contentDescription: String,
+    modifier: Modifier = Modifier
+) {
+    var bitmap by remember(filePath) { mutableStateOf(FileThumbnailCache.get(filePath)) }
+    LaunchedEffect(filePath) {
+        if (bitmap == null) {
+            val loaded = withContext(Dispatchers.IO) { JigsawBitmapSlicer.loadThumbnail(filePath, 320) }
+            if (loaded != null) {
+                FileThumbnailCache.put(filePath, loaded)
+                bitmap = loaded
+            }
+        }
+    }
+    val current = bitmap
+    if (current != null) {
+        Image(bitmap = current, contentDescription = contentDescription, contentScale = ContentScale.Crop, modifier = modifier)
+    } else {
+        Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh))
     }
 }
 
@@ -175,13 +207,62 @@ fun CuratedPuzzleCard(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    CollectionPuzzleCard(
+        title = puzzle.title,
+        subtitle = puzzle.subtitle,
+        testTag = "puzzle_card_${puzzle.id}",
+        isCompleted = isCompleted,
+        onSelect = onSelect,
+        modifier = modifier,
+        mentor = puzzle.recommendedMentor
+    ) { imageModifier ->
+        CuratedThumbnailImage(
+            drawableRes = puzzle.drawableRes,
+            contentDescription = puzzle.title,
+            modifier = imageModifier
+        )
+    }
+}
+
+/** A picture from an installed expansion pack, shown in the Parlour Collection like the built-in ones. */
+@Composable
+fun ExpansionPuzzleCard(
+    puzzle: CustomPuzzle,
+    isCompleted: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    CollectionPuzzleCard(
+        title = puzzle.title,
+        subtitle = puzzle.subtitle,
+        testTag = "expansion_card_${puzzle.id}",
+        isCompleted = isCompleted,
+        onSelect = onSelect,
+        modifier = modifier,
+        mentor = null
+    ) { imageModifier ->
+        FileThumbnailImage(filePath = puzzle.filePath, contentDescription = puzzle.title, modifier = imageModifier)
+    }
+}
+
+@Composable
+private fun CollectionPuzzleCard(
+    title: String,
+    subtitle: String,
+    testTag: String,
+    isCompleted: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier,
+    mentor: MentorId?,
+    image: @Composable (Modifier) -> Unit
+) {
     val tableFinish = LocalTableFinish.current
     Card(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))   // keep the press/hover highlight inside the rounded corners
             .clickable(onClick = onSelect)
-            .testTag("puzzle_card_${puzzle.id}"),
+            .testTag(testTag),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
@@ -204,11 +285,7 @@ fun CuratedPuzzleCard(
                         RoundedCornerShape(14.dp)
                     )
             ) {
-                CuratedThumbnailImage(
-                    drawableRes = puzzle.drawableRes,
-                    contentDescription = puzzle.title,
-                    modifier = Modifier.fillMaxSize()
-                )
+                image(Modifier.fillMaxSize())
 
                 // Subtle bottom vignette for mentor emblem readability
                 Box(
@@ -224,9 +301,9 @@ fun CuratedPuzzleCard(
                 )
 
                 // Recommended mentor portrait badge
-                Image(
-                    painter = painterResource(puzzle.recommendedMentor.portraitRes),
-                    contentDescription = "Recommended by ${puzzle.recommendedMentor.displayName}",
+                if (mentor != null) Image(
+                    painter = painterResource(mentor.portraitRes),
+                    contentDescription = "Recommended by ${mentor.displayName}",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
@@ -268,14 +345,14 @@ fun CuratedPuzzleCard(
 
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = puzzle.title,
+                    text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = puzzle.subtitle,
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -590,6 +667,8 @@ fun PuzzleSetupSheetContent(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
+                    } else if (artwork.packName != null) {
+                        FileThumbnailImage(filePath = artwork.filePath, contentDescription = artwork.title, modifier = Modifier.fillMaxSize())
                     } else {
                         Box(
                             modifier = Modifier

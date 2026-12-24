@@ -21,10 +21,19 @@ data class CustomPuzzle(
     override val id: String,
     override val title: String,
     val filePath: String,
-    val addedAtMillis: Long
+    val addedAtMillis: Long,
+    /** Set for pictures that came from an installed expansion pack. */
+    val packName: String? = null
 ) : PuzzleArtwork {
-    override val subtitle: String = "Personal Photo"
+    override val subtitle: String = packName ?: "Personal Photo"
 }
+
+/** A zip of pictures installed into the Parlour Collection. */
+data class ExpansionPack(
+    val id: String,
+    val name: String,
+    val pictures: List<CustomPuzzle>
+)
 
 enum class MentorId(
     val id: String,
