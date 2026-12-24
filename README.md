@@ -70,6 +70,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.18
+
+- Restored single-finger scrolling around the zoomed board while keeping the brown puzzle mat clamped flush to the frame border with no dark gap.
+
 ## What's new in 9.17
 
 - Locked the puzzle board background against single-finger dragging when zoomed in (pan and zoom with two fingers instead), and removed the 20 dp over-pan cushion so the brown puzzle mat stays flush with the frame border with no dark gap.

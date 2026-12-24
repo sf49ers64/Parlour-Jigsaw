@@ -330,10 +330,12 @@ fun JigsawBoardWorkspace(
                                 }
 
                             var draggingLoose = false
+                            var panningBoard = false
                             var movedPastSlop = false
                             var pinching = false
                             var prevPinchDist = 0f
                             var prevPinchCentroid = Offset.Zero
+                            var lastLocalPos = down.position
                             var lastRootPos = localToRootSafe(down.position)
 
                             try {
@@ -398,7 +400,7 @@ fun JigsawBoardWorkspace(
                                         if (draggingLoose && hitLoose != null) {
                                             draggingLoose = false
                                             currentOnEndDragBoard(currentRoot)
-                                        } else if (!movedPastSlop) {
+                                        } else if (!panningBoard && !movedPastSlop) {
                                             if (hitLoose != null) {
                                                 currentOnTapLoose(hitLoose.id)
                                             } else {
@@ -440,7 +442,28 @@ fun JigsawBoardWorkspace(
                                             lastRootPos = currentRoot
                                             currentOnMoveDragBoard(currentRoot)
                                         }
+                                    } else if (currentZoom > 1.01f) {
+                                        if (!panningBoard && totalDist > slop) {
+                                            panningBoard = true
+                                        }
+                                        if (panningBoard) {
+                                            change.consume()
+                                            val delta = change.position - lastLocalPos
+                                            val maxPan = computeBoardMaxPan(
+                                                viewportWidth = viewW,
+                                                viewportHeight = viewH,
+                                                matWidth = matW,
+                                                matHeight = matH,
+                                                zoom = currentZoom
+                                            )
+                                            val nextPan = Offset(
+                                                (currentPan.x + delta.x).coerceIn(-maxPan.x, maxPan.x),
+                                                (currentPan.y + delta.y).coerceIn(-maxPan.y, maxPan.y)
+                                            )
+                                            currentOnZoomPanChange(currentZoom, nextPan)
+                                        }
                                     }
+                                    lastLocalPos = change.position
                                     lastRootPos = currentRoot
                                 }
                             } finally {
