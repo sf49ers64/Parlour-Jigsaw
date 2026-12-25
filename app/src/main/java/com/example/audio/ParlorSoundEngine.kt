@@ -51,74 +51,74 @@ enum class ParlorMusicTrack(
     BACH_GOLDBERG_ARIA(
         id = "bach_goldberg_aria",
         displayName = "Goldberg Variations: Aria",
-        subtitle = "J. S. Bach — Kimiko Ishizaka, solo piano",
-        rawResId = R.raw.music_calm_01_goldberg_aria
+        subtitle = "J. S. Bach — Kimiko Ishizaka, piano",
+        rawResId = R.raw.music_piano_01_goldberg_aria
     ),
-    GRIEG_MORNING_MOOD(
-        id = "grieg_morning_mood",
-        displayName = "Morning Mood",
-        subtitle = "Edvard Grieg — Peer Gynt Suite No. 1",
-        rawResId = R.raw.music_calm_02_grieg_morning
+    BACH_GOLDBERG_VAR13(
+        id = "bach_goldberg_var13",
+        displayName = "Goldberg Variations: Variation 13",
+        subtitle = "J. S. Bach — Kimiko Ishizaka, piano",
+        rawResId = R.raw.music_piano_02_goldberg_var13
+    ),
+    BACH_PRELUDE_C(
+        id = "bach_prelude_c",
+        displayName = "Prelude in C Major, BWV 846",
+        subtitle = "J. S. Bach — Kimiko Ishizaka, piano",
+        rawResId = R.raw.music_piano_03_bach_prelude_c
+    ),
+    BACH_PRELUDE_E_FLAT_MINOR(
+        id = "bach_prelude_eflat_minor",
+        displayName = "Prelude in E-flat Minor, BWV 853",
+        subtitle = "J. S. Bach — Kimiko Ishizaka, piano",
+        rawResId = R.raw.music_piano_04_bach_prelude_eflat_minor
+    ),
+    BACH_PRELUDE_B_FLAT_MINOR(
+        id = "bach_prelude_bflat_minor",
+        displayName = "Prelude in B-flat Minor, BWV 867",
+        subtitle = "J. S. Bach — Kimiko Ishizaka, piano",
+        rawResId = R.raw.music_piano_05_bach_prelude_bflat_minor
+    ),
+    BACH_PRELUDE_B_MINOR(
+        id = "bach_prelude_b_minor",
+        displayName = "Prelude in B Minor, BWV 869",
+        subtitle = "J. S. Bach — Kimiko Ishizaka, piano",
+        rawResId = R.raw.music_piano_06_bach_prelude_b_minor
+    ),
+    BACH_PRELUDE_C_SHARP_MINOR(
+        id = "bach_prelude_csharp_minor",
+        displayName = "Prelude in C-sharp Minor, BWV 849",
+        subtitle = "J. S. Bach — Kimiko Ishizaka, piano",
+        rawResId = R.raw.music_piano_07_bach_prelude_csharp_minor
     ),
     SCHUBERT_SONATA_D664_ANDANTE(
         id = "schubert_d664_andante",
         displayName = "Sonata in A Major, D. 664: Andante",
         subtitle = "Franz Schubert — solo piano",
-        rawResId = R.raw.music_calm_03_schubert_d664
+        rawResId = R.raw.music_piano_08_schubert_d664
     ),
     SCHUBERT_SONATA_D568_ANDANTE(
         id = "schubert_d568_andante",
         displayName = "Sonata in E-flat, D. 568: Andante molto",
         subtitle = "Franz Schubert — solo piano",
-        rawResId = R.raw.music_calm_04_schubert_d568
+        rawResId = R.raw.music_piano_09_schubert_d568
     ),
-    DVORAK_AMERICAN_LENTO(
-        id = "dvorak_american_lento",
-        displayName = "\"American\" Quartet: Lento",
-        subtitle = "Antonín Dvořák — string quartet",
-        rawResId = R.raw.music_calm_05_dvorak_lento
+    LISZT_CONSOLATION_3(
+        id = "liszt_consolation_3",
+        displayName = "Consolation No. 3",
+        subtitle = "Franz Liszt — solo piano",
+        rawResId = R.raw.music_piano_10_liszt_consolation3
     ),
-    DVORAK_ROMANZA(
-        id = "dvorak_op51_romanza",
-        displayName = "Quartet Op. 51: Romanza",
-        subtitle = "Antonín Dvořák — string quartet",
-        rawResId = R.raw.music_calm_06_dvorak_romanza
+    CHOPIN_NOCTURNE_C_MINOR(
+        id = "chopin_nocturne_c_minor",
+        displayName = "Nocturne in C Minor, B. 108",
+        subtitle = "Frédéric Chopin — solo piano",
+        rawResId = R.raw.music_piano_11_chopin_nocturne_c_minor
     ),
-    HAYDN_LARK_ADAGIO(
-        id = "haydn_lark_adagio",
-        displayName = "\"Lark\" Quartet: Adagio cantabile",
-        subtitle = "Joseph Haydn — string quartet",
-        rawResId = R.raw.music_calm_07_haydn_adagio
-    ),
-    MOZART_K465_ANDANTE(
-        id = "mozart_k465_andante",
-        displayName = "Quartet K. 465: Andante cantabile",
-        subtitle = "W. A. Mozart — string quartet",
-        rawResId = R.raw.music_calm_08_mozart_andante
-    ),
-    BORODIN_NOCTURNE(
-        id = "borodin_nocturne",
-        displayName = "Quartet No. 2: Nocturne",
-        subtitle = "Alexander Borodin — string quartet",
-        rawResId = R.raw.music_calm_09_borodin_nocturne
-    ),
-    SUK_MEDITATION(
-        id = "suk_meditation",
-        displayName = "Meditation on an Old Czech Chorale",
-        subtitle = "Josef Suk — string quartet",
-        rawResId = R.raw.music_calm_10_suk_meditation
-    ),
-    BEETHOVEN_OP18_ADAGIO(
-        id = "beethoven_op18_adagio",
-        displayName = "Quartet Op. 18 No. 6: Adagio",
-        subtitle = "Ludwig van Beethoven — string quartet",
-        rawResId = R.raw.music_calm_11_beethoven_adagio
-    ),
-    BRAHMS_SYMPHONY3_POCO_ALLEGRETTO(
-        id = "brahms_sym3_poco_allegretto",
-        displayName = "Symphony No. 3: Poco allegretto",
-        subtitle = "Johannes Brahms — orchestra",
-        rawResId = R.raw.music_calm_12_brahms_poco
+    CHOPIN_NOCTURNE_G_MAJOR(
+        id = "chopin_nocturne_g_major",
+        displayName = "Nocturne in G Major, Op. 37 No. 2",
+        subtitle = "Frédéric Chopin — Olga Gurevich, piano",
+        rawResId = R.raw.music_piano_12_chopin_nocturne_g
     );
 
     companion object {

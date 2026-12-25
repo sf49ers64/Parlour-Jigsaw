@@ -70,6 +70,11 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.23
+
+- **Quieter, slower puzzle music:** the soundtrack is now all slow solo piano, picked to sit in the background: Bach's Goldberg Aria and Variation 13, five gentle preludes from the Well-Tempered Clavier (Kimiko Ishizaka), two slow Schubert sonata movements, Liszt's Consolation No. 3 and two Chopin nocturnes (about 49 minutes). The string quartets and orchestra pieces from 9.21 are gone.
+- The music plays a touch softer, with loud moments evened out further.
+
 ## What's new in 9.22
 
 - Fixed the new gameplay music not playing: the 9.21 tracks accidentally carried the recordings' cover art as a video stream, which Android's player refuses. They are now plain audio files, and a test checks every music file for this.
@@ -194,4 +199,10 @@ This project is licensed under the GNU General Public License v3.0 — see [LICE
 
 ## Music credits
 
-Gameplay music: recordings from the [Musopen](https://musopen.org) Kickstarter collection, released into the public domain ([Internet Archive: musopen-dvd](https://archive.org/details/musopen-dvd), Public Domain Mark 1.0). The compositions are all long out of copyright. Tracks were trimmed, volume-levelled and re-encoded for the app.
+Gameplay music, all public domain:
+
+- Bach Goldberg Aria and Variation 13, Schubert sonata movements: [Musopen](https://musopen.org) Kickstarter collection ([Internet Archive: musopen-dvd](https://archive.org/details/musopen-dvd), Public Domain Mark 1.0).
+- Bach Well-Tempered Clavier preludes: Kimiko Ishizaka, *The Open Well-Tempered Clavier* ([Internet Archive](https://archive.org/details/bach-well-tempered-clavier-book-1), public domain).
+- Liszt Consolation No. 3, Chopin Nocturnes B. 108 and Op. 37 No. 2 (Olga Gurevich, Musopen): CC0 recordings via the Internet Archive.
+
+Tracks were trimmed, volume-levelled and re-encoded for the app. The compositions are all long out of copyright.
