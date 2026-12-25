@@ -70,6 +70,12 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.21
+
+- **Calmer puzzle music:** the 12 gameplay tracks are now real performances instead of computer-rendered scores, chosen to be gentle: Bach's Goldberg Aria, Grieg's Morning Mood, two Schubert piano andantes, and slow movements for string quartet by Dvořák, Haydn, Mozart, Borodin, Suk and Beethoven, plus the Poco allegretto from Brahms's Third Symphony (about 75 minutes in all).
+- Every track is evened out to the same gentle volume with softened peaks, so no piece suddenly gets loud, and each fades in and out.
+- The recordings come from the Musopen Kickstarter collection, released into the public domain (see Music credits below).
+
 ## What's new in 9.20
 
 - **Expansion packs:** on the Table page, under the Evening Puzzle Ledger, **Install Expansion Pack** adds a zip of pictures to the Parlour Collection. Each pack gets its own heading, named after the zip ("Winter_Pack.zip" → Winter Pack).
@@ -181,3 +187,7 @@ The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` re
 ## License
 
 This project is licensed under the GNU General Public License v3.0 — see [LICENSE](LICENSE) for details.
+
+## Music credits
+
+Gameplay music: recordings from the [Musopen](https://musopen.org) Kickstarter collection, released into the public domain ([Internet Archive: musopen-dvd](https://archive.org/details/musopen-dvd), Public Domain Mark 1.0). The compositions are all long out of copyright. Tracks were trimmed, volume-levelled and re-encoded for the app.

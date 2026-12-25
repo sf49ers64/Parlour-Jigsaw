@@ -48,77 +48,77 @@ enum class ParlorMusicTrack(
         rawResId = R.raw.music_menu_grand_overture,
         isMenuOnly = true
     ),
-    SATIE_GYMNOPEDIE_1(
-        id = "satie_gymnopedie_1",
-        displayName = "Gymnopédie No. 1",
-        subtitle = "Erik Satie — gentle solo parlour piano",
-        rawResId = R.raw.music_classic_01_satie_gymnopedie_1
+    BACH_GOLDBERG_ARIA(
+        id = "bach_goldberg_aria",
+        displayName = "Goldberg Variations: Aria",
+        subtitle = "J. S. Bach — Kimiko Ishizaka, solo piano",
+        rawResId = R.raw.music_calm_01_goldberg_aria
     ),
-    DEBUSSY_CLAIR_DE_LUNE(
-        id = "debussy_clair_de_lune",
-        displayName = "Clair de Lune",
-        subtitle = "Claude Debussy — Suite bergamasque",
-        rawResId = R.raw.music_classic_02_debussy_clair_de_lune
+    GRIEG_MORNING_MOOD(
+        id = "grieg_morning_mood",
+        displayName = "Morning Mood",
+        subtitle = "Edvard Grieg — Peer Gynt Suite No. 1",
+        rawResId = R.raw.music_calm_02_grieg_morning
     ),
-    DEBUSSY_ARABESQUE_1(
-        id = "debussy_arabesque_1",
-        displayName = "Première Arabesque",
-        subtitle = "Claude Debussy — flowing impressionist piano",
-        rawResId = R.raw.music_classic_03_debussy_arabesque_1
+    SCHUBERT_SONATA_D664_ANDANTE(
+        id = "schubert_d664_andante",
+        displayName = "Sonata in A Major, D. 664: Andante",
+        subtitle = "Franz Schubert — solo piano",
+        rawResId = R.raw.music_calm_03_schubert_d664
     ),
-    CHOPIN_RAINDROP_PRELUDE(
-        id = "chopin_raindrop_prelude",
-        displayName = "Raindrop Prelude, Op. 28 No. 15",
-        subtitle = "Frédéric Chopin — lyrical solo piano",
-        rawResId = R.raw.music_classic_04_chopin_raindrop_prelude
+    SCHUBERT_SONATA_D568_ANDANTE(
+        id = "schubert_d568_andante",
+        displayName = "Sonata in E-flat, D. 568: Andante molto",
+        subtitle = "Franz Schubert — solo piano",
+        rawResId = R.raw.music_calm_04_schubert_d568
     ),
-    BACH_PRELUDE_C_GUITAR(
-        id = "bach_prelude_c_guitar",
-        displayName = "Prelude in C Major, BWV 846",
-        subtitle = "J. S. Bach — classical nylon guitar duo",
-        rawResId = R.raw.music_classic_05_bach_prelude_c_guitar
+    DVORAK_AMERICAN_LENTO(
+        id = "dvorak_american_lento",
+        displayName = "\"American\" Quartet: Lento",
+        subtitle = "Antonín Dvořák — string quartet",
+        rawResId = R.raw.music_calm_05_dvorak_lento
     ),
-    SCHUBERT_IMPROMPTU_GB(
-        id = "schubert_impromptu_gb",
-        displayName = "Impromptu in G-flat Major, D. 899 No. 3",
-        subtitle = "Franz Schubert — serene rippling piano",
-        rawResId = R.raw.music_classic_06_schubert_impromptu_gb
+    DVORAK_ROMANZA(
+        id = "dvorak_op51_romanza",
+        displayName = "Quartet Op. 51: Romanza",
+        subtitle = "Antonín Dvořák — string quartet",
+        rawResId = R.raw.music_calm_06_dvorak_romanza
     ),
-    BEETHOVEN_PATHETIQUE_ADAGIO(
-        id = "beethoven_pathetique_adagio",
-        displayName = "Pathétique Sonata: Adagio cantabile",
-        subtitle = "Ludwig van Beethoven — Sonata No. 8, Mvt. II",
-        rawResId = R.raw.music_classic_07_beethoven_pathetique_adagio
+    HAYDN_LARK_ADAGIO(
+        id = "haydn_lark_adagio",
+        displayName = "\"Lark\" Quartet: Adagio cantabile",
+        subtitle = "Joseph Haydn — string quartet",
+        rawResId = R.raw.music_calm_07_haydn_adagio
     ),
-    BEETHOVEN_MOONLIGHT_ADAGIO(
-        id = "beethoven_moonlight_adagio",
-        displayName = "Moonlight Sonata: Adagio sostenuto",
-        subtitle = "Ludwig van Beethoven — Sonata No. 14, Mvt. I",
-        rawResId = R.raw.music_classic_08_beethoven_moonlight_adagio
+    MOZART_K465_ANDANTE(
+        id = "mozart_k465_andante",
+        displayName = "Quartet K. 465: Andante cantabile",
+        subtitle = "W. A. Mozart — string quartet",
+        rawResId = R.raw.music_calm_08_mozart_andante
     ),
-    SCHUMANN_TRAUMEREI(
-        id = "schumann_traumerei",
-        displayName = "Träumerei, Op. 15 No. 7",
-        subtitle = "Robert Schumann — Kinderszenen",
-        rawResId = R.raw.music_classic_09_schumann_traumerei
+    BORODIN_NOCTURNE(
+        id = "borodin_nocturne",
+        displayName = "Quartet No. 2: Nocturne",
+        subtitle = "Alexander Borodin — string quartet",
+        rawResId = R.raw.music_calm_09_borodin_nocturne
     ),
-    MENDELSSOHN_VENETIAN_BOAT(
-        id = "mendelssohn_venetian_boat",
-        displayName = "Venetian Boat Song, Op. 30 No. 6",
-        subtitle = "Felix Mendelssohn — Songs Without Words",
-        rawResId = R.raw.music_classic_10_mendelssohn_venetian_boat
+    SUK_MEDITATION(
+        id = "suk_meditation",
+        displayName = "Meditation on an Old Czech Chorale",
+        subtitle = "Josef Suk — string quartet",
+        rawResId = R.raw.music_calm_10_suk_meditation
     ),
-    SATIE_GYMNOPEDIE_3(
-        id = "satie_gymnopedie_3",
-        displayName = "Gymnopédie No. 3",
-        subtitle = "Erik Satie — meditative solo piano",
-        rawResId = R.raw.music_classic_11_satie_gymnopedie_3
+    BEETHOVEN_OP18_ADAGIO(
+        id = "beethoven_op18_adagio",
+        displayName = "Quartet Op. 18 No. 6: Adagio",
+        subtitle = "Ludwig van Beethoven — string quartet",
+        rawResId = R.raw.music_calm_11_beethoven_adagio
     ),
-    BRAHMS_INTERMEZZO_118_2(
-        id = "brahms_intermezzo_118_2",
-        displayName = "Intermezzo in A Major, Op. 118 No. 2",
-        subtitle = "Johannes Brahms — warm late-romantic piano",
-        rawResId = R.raw.music_classic_12_brahms_intermezzo_118_2
+    BRAHMS_SYMPHONY3_POCO_ALLEGRETTO(
+        id = "brahms_sym3_poco_allegretto",
+        displayName = "Symphony No. 3: Poco allegretto",
+        subtitle = "Johannes Brahms — orchestra",
+        rawResId = R.raw.music_calm_12_brahms_poco
     );
 
     companion object {
