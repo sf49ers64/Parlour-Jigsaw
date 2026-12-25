@@ -70,6 +70,10 @@ About five minutes later, a release called `v<versionName>` appears with the sig
 
 The workflow signs the APK with the key stored in the `DEBUG_KEYSTORE_BASE64` repository secret, so releases install as updates over existing copies.
 
+## What's new in 9.22
+
+- Fixed the new gameplay music not playing: the 9.21 tracks accidentally carried the recordings' cover art as a video stream, which Android's player refuses. They are now plain audio files, and a test checks every music file for this.
+
 ## What's new in 9.21
 
 - **Calmer puzzle music:** the 12 gameplay tracks are now real performances instead of computer-rendered scores, chosen to be gentle: Bach's Goldberg Aria, Grieg's Morning Mood, two Schubert piano andantes, and slow movements for string quartet by Dvořák, Haydn, Mozart, Borodin, Suk and Beethoven, plus the Poco allegretto from Brahms's Third Symphony (about 75 minutes in all).
