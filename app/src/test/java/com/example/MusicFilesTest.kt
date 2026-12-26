@@ -9,7 +9,12 @@ import java.io.File
 class MusicFilesTest {
     @Test
     fun musicFilesAreAudioOnlyVorbis() {
-        val raw = listOf(File("src/main/res/raw"), File("app/src/main/res/raw")).first { it.isDirectory }
+        val raw = listOf(
+            File("../composeApp/src/androidMain/res/raw"),
+            File("composeApp/src/androidMain/res/raw"),
+            File("src/main/res/raw"),
+            File("app/src/main/res/raw")
+        ).first { it.isDirectory }
         val files = raw.listFiles { f -> f.extension == "ogg" }.orEmpty()
         assertTrue(files.size >= 13)
         files.forEach { f ->

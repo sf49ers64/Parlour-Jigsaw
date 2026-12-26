@@ -45,7 +45,7 @@ jobs:
 
       - name: Install Android SDK packages
         if: steps.version.outputs.skip == 'false'
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" > /dev/null
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" > /dev/null
 
       # The APK must be signed with the same key as the copy on your devices, or it won't
       # install as an update. That key lives in the DEBUG_KEYSTORE_BASE64 repository secret.

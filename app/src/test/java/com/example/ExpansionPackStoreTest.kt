@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.ExpansionPackInstallResult
 import com.example.data.ExpansionPackStore
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -57,8 +58,8 @@ class ExpansionPackStoreTest {
             "broken.jpg" to byteArrayOf(1, 2, 3, 4)
         ))
         val result = store.install(uri)
-        assertTrue(result.toString(), result is ExpansionPackStore.InstallResult.Installed)
-        result as ExpansionPackStore.InstallResult.Installed
+        assertTrue(result.toString(), result is ExpansionPackInstallResult.Installed)
+        result as ExpansionPackInstallResult.Installed
         assertEquals("Winter Pack", result.pack.name)
         assertEquals(listOf("Snowy Cabin", "Frozen Lake", "outside"), result.pack.pictures.map { it.title })
         assertEquals(2, result.skipped) // readme.txt + broken.jpg
@@ -72,7 +73,7 @@ class ExpansionPackStoreTest {
 
         // Installing a zip with the same name replaces the pack
         val again = store.install(zipFile("Winter_Pack.zip", listOf("01 Icicles.png" to picture(200, 200, Color.CYAN))))
-        assertTrue((again as ExpansionPackStore.InstallResult.Installed).replaced)
+        assertTrue((again as ExpansionPackInstallResult.Installed).replaced)
         val packs = store.loadPacks()
         assertEquals(1, packs.size)
         assertEquals(listOf("Icicles"), packs.single().pictures.map { it.title })
@@ -85,9 +86,9 @@ class ExpansionPackStoreTest {
     fun rejectsFilesWithNoPictures() = runBlocking {
         val store = ExpansionPackStore(context)
         val notZip = File(context.cacheDir, "notes.zip").apply { writeText("not a zip at all") }
-        assertTrue(store.install(Uri.fromFile(notZip)) is ExpansionPackStore.InstallResult.Failed)
+        assertTrue(store.install(Uri.fromFile(notZip)) is ExpansionPackInstallResult.Failed)
         val empty = store.install(zipFile("Empty.zip", listOf("a.txt" to "x".toByteArray())))
-        assertTrue(empty is ExpansionPackStore.InstallResult.Failed)
+        assertTrue(empty is ExpansionPackInstallResult.Failed)
         assertTrue(store.loadPacks().isEmpty())
     }
 }
