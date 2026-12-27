@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -1077,6 +1078,67 @@ fun computeDraggedPieceCenterRoot(
 }
 
 /**
+ * Clamps a dragged piece (and any joined companions travelling with it) inside the left, right,
+ * and top edges of the tabletop viewport ([viewRect]), while leaving the bottom edge open so
+ * pieces can still be dragged cleanly across the bottom gold border to and from the piece tray.
+ */
+fun clampDraggedPieceCenterRoot(
+    rawCenterRoot: Offset,
+    piece: JigsawPiece,
+    companions: List<JigsawPiece>,
+    gridCols: Int,
+    gridRows: Int,
+    cellPx: Float,
+    viewRect: Rect
+): Offset {
+    if (viewRect.width <= 1f || viewRect.height <= 1f || cellPx <= 0f) return rawCenterRoot
+
+    fun rotatedEdges(p: JigsawPiece): com.example.engine.PieceEdges {
+        val e = p.edges
+        return when (p.rotationSteps and 3) {
+            1 -> com.example.engine.PieceEdges(top = e.left, right = e.top, bottom = e.right, left = e.bottom)
+            2 -> com.example.engine.PieceEdges(top = e.bottom, right = e.left, bottom = e.top, left = e.right)
+            3 -> com.example.engine.PieceEdges(top = e.right, right = e.bottom, bottom = e.left, left = e.top)
+            else -> e
+        }
+    }
+
+    val tabReach = 0.24f
+    var groupMinX = Float.POSITIVE_INFINITY
+    var groupMaxX = Float.NEGATIVE_INFINITY
+    var groupMinY = Float.POSITIVE_INFINITY
+
+    fun include(p: JigsawPiece, dxPx: Float, dyPx: Float) {
+        val re = rotatedEdges(p)
+        val leftExt = (0.5f + if (re.left == 1) tabReach else 0f) * cellPx
+        val rightExt = (0.5f + if (re.right == 1) tabReach else 0f) * cellPx
+        val topExt = (0.5f + if (re.top == 1) tabReach else 0f) * cellPx
+        if (dxPx - leftExt < groupMinX) groupMinX = dxPx - leftExt
+        if (dxPx + rightExt > groupMaxX) groupMaxX = dxPx + rightExt
+        if (dyPx - topExt < groupMinY) groupMinY = dyPx - topExt
+    }
+
+    include(piece, 0f, 0f)
+    for (other in companions) {
+        val dxPx = (other.boardX - piece.boardX) * gridCols * cellPx
+        val dyPx = (other.boardY - piece.boardY) * gridRows * cellPx
+        include(other, dxPx, dyPx)
+    }
+
+    val minCenterX = viewRect.left - groupMinX
+    val maxCenterX = viewRect.right - groupMaxX
+    val minCenterY = viewRect.top - groupMinY
+
+    val clampedX = if (minCenterX > maxCenterX) {
+        (minCenterX + maxCenterX) * 0.5f
+    } else {
+        rawCenterRoot.x.coerceIn(minCenterX, maxCenterX)
+    }
+    val clampedY = rawCenterRoot.y.coerceAtLeast(minCenterY)
+    return Offset(clampedX, clampedY)
+}
+
+/**
  * Full-screen floating drag layer rendered above both the tray and the board.
  * Converts root coordinates directly into the overlay's local frame (zero inset drift!)
  * and smoothly scales from tray size to exact live board piece size (including zoom!).
@@ -1123,41 +1185,64 @@ fun FloatingDraggedPieceOverlay(
     }
 
     val currentLiftPx = targetFingerTrayLiftPx * liftProgress
-    val centerRoot = computeDraggedPieceCenterRoot(dragSession, currentLiftPx)
+    val rawCenterRoot = computeDraggedPieceCenterRoot(dragSession, currentLiftPx)
+    val cellPx = drawSizePx / JigsawBitmapSlicer.PIECE_OVERFLOW_SCALE
+    val centerRoot = if (boardMetrics.isValid) {
+        clampDraggedPieceCenterRoot(
+            rawCenterRoot = rawCenterRoot,
+            piece = piece,
+            companions = companions.map { it.first },
+            gridCols = gridCols,
+            gridRows = gridRows,
+            cellPx = cellPx,
+            viewRect = boardMetrics.viewportRectInRoot
+        )
+    } else {
+        rawCenterRoot
+    }
     val centerLocal = centerRoot - overlayOriginInRoot
 
     Canvas(modifier = modifier.fillMaxSize()) {
-        val cellPx = drawSizePx / JigsawBitmapSlicer.PIECE_OVERFLOW_SCALE
-        fun companionCenter(other: JigsawPiece) = Offset(
-            centerLocal.x + (other.boardX - piece.boardX) * gridCols * cellPx,
-            centerLocal.y + (other.boardY - piece.boardY) * gridRows * cellPx
-        )
-        for ((other, _) in companions) {
+        val clipLeft = if (boardMetrics.isValid) boardMetrics.viewportRectInRoot.left - overlayOriginInRoot.x else 0f
+        val clipTop = if (boardMetrics.isValid) boardMetrics.viewportRectInRoot.top - overlayOriginInRoot.y else 0f
+        val clipRight = if (boardMetrics.isValid) boardMetrics.viewportRectInRoot.right - overlayOriginInRoot.x else size.width
+        clipRect(
+            left = clipLeft,
+            top = clipTop,
+            right = clipRight,
+            bottom = size.height
+        ) {
+            fun companionCenter(other: JigsawPiece) = Offset(
+                centerLocal.x + (other.boardX - piece.boardX) * gridCols * cellPx,
+                centerLocal.y + (other.boardY - piece.boardY) * gridRows * cellPx
+            )
+            for ((other, _) in companions) {
+                drawCircle(
+                    color = Color.Black.copy(alpha = 0.22f),
+                    radius = cellPx * 0.48f,
+                    center = companionCenter(other) + Offset(5f, 8f)
+                )
+            }
+            for ((other, otherBitmap) in companions) {
+                drawCenteredPieceBitmap(
+                    bitmap = otherBitmap,
+                    center = companionCenter(other),
+                    drawSizePx = drawSizePx,
+                    rotationDegrees = other.rotationDegrees
+                )
+            }
             drawCircle(
-                color = Color.Black.copy(alpha = 0.22f),
+                color = Color.Black.copy(alpha = 0.28f),
                 radius = cellPx * 0.48f,
-                center = companionCenter(other) + Offset(5f, 8f)
+                center = Offset(centerLocal.x + 5f, centerLocal.y + 8f)
             )
-        }
-        for ((other, otherBitmap) in companions) {
             drawCenteredPieceBitmap(
-                bitmap = otherBitmap,
-                center = companionCenter(other),
+                bitmap = bitmap,
+                center = centerLocal,
                 drawSizePx = drawSizePx,
-                rotationDegrees = other.rotationDegrees
+                rotationDegrees = piece.rotationDegrees
             )
         }
-        drawCircle(
-            color = Color.Black.copy(alpha = 0.28f),
-            radius = cellPx * 0.48f,
-            center = Offset(centerLocal.x + 5f, centerLocal.y + 8f)
-        )
-        drawCenteredPieceBitmap(
-            bitmap = bitmap,
-            center = centerLocal,
-            drawSizePx = drawSizePx,
-            rotationDegrees = piece.rotationDegrees
-        )
     }
 }
 

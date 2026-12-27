@@ -688,7 +688,7 @@ object ParlorPuzzlerGuide {
         ),
         GuideSection(
             title = "Table Tools & Custom Photos",
-            summary = "Use the Sweep brush to tidy loose board pieces back into the tray, the Hatch icon for a faint ghost reference on the mat, and the Eye button to peek at the full artwork. You can also import any photo from your device in the Gallery!",
+            summary = "Use the Sweep brush to tidy single loose pieces back into the tray while leaving connected groups on the table, the Hatch icon for a faint ghost reference on the mat, and the Eye button to peek at the full artwork. You can also import any photo from your device in the Gallery!",
             tip = "For larger puzzles (36 to 500 pieces), tap the Zoom toggle or pinch the board with two fingers to inspect fine details up close."
         )
     )

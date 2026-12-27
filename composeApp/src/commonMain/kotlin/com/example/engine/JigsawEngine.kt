@@ -123,6 +123,15 @@ data class JigsawPuzzleState(
     val looseBoardPieces: List<JigsawPiece>
         get() = pieces.filter { it.zone == PieceZone.BOARD_LOOSE }.sortedBy { it.zIndex }
 
+    /** Loose pieces on the board that are NOT joined to any neighbour (single pieces only). */
+    val singleLooseBoardPieces: List<JigsawPiece>
+        get() {
+            val loose = looseBoardPieces
+            if (loose.isEmpty()) return emptyList()
+            val groupCounts = loose.groupingBy { it.group }.eachCount()
+            return loose.filter { (groupCounts[it.group] ?: 0) == 1 }
+        }
+
     val lockedBoardPieces: List<JigsawPiece>
         get() = pieces.filter { it.zone == PieceZone.BOARD_LOCKED }
 
@@ -492,21 +501,22 @@ object JigsawEngine {
     }
 
     /**
-     * Sweeps all loose unplaced pieces from the board workspace neatly back into the tray.
+     * Sweeps only single (unconnected) loose pieces from the board workspace neatly back into the
+     * tray, leaving any connected loose groups untouched on the table.
      */
     fun tidyLoosePiecesToTray(state: JigsawPuzzleState): Pair<JigsawPuzzleState, Int> {
-        val looseCount = state.pieces.count { it.zone == PieceZone.BOARD_LOOSE }
-        if (looseCount == 0) return state to 0
+        val singleIds = state.singleLooseBoardPieces.map { it.id }.toSet()
+        if (singleIds.isEmpty()) return state to 0
         val tidied = state.pieces.map { piece ->
-            if (piece.zone == PieceZone.BOARD_LOOSE) {
+            if (piece.id in singleIds) {
                 piece.copy(zone = PieceZone.TRAY, zIndex = 0, groupId = -1)
             } else piece
         }
         return state.copy(
             pieces = tidied,
-            selectedPieceId = null,
-            rotationPromptPieceId = null
-        ) to looseCount
+            selectedPieceId = if (state.selectedPieceId in singleIds) null else state.selectedPieceId,
+            rotationPromptPieceId = if (state.rotationPromptPieceId in singleIds) null else state.rotationPromptPieceId
+        ) to singleIds.size
     }
 
     /**

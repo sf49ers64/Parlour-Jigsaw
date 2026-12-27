@@ -63,6 +63,7 @@ import com.example.ui.boards.BoardViewportMetrics
 import com.example.ui.boards.FloatingDraggedPieceOverlay
 import com.example.ui.boards.JigsawBoardWorkspace
 import com.example.ui.boards.JigsawPieceTray
+import com.example.ui.boards.clampDraggedPieceCenterRoot
 import com.example.ui.boards.computeBoardMaxPan
 import com.example.ui.boards.computeDraggedPieceCenterRoot
 import com.example.ui.theme.*
@@ -106,18 +107,39 @@ fun ActiveJigsawTableScreen(
     fun finishDrag(releaseRootPos: Offset) {
         val currentDrag = dragSession ?: return
         val updatedDrag = currentDrag.copy(pointerRootPos = releaseRootPos)
-        val pieceCenterRoot = computeDraggedPieceCenterRoot(updatedDrag, fingerTrayLiftPx)
+        val rawCenterRoot = computeDraggedPieceCenterRoot(updatedDrag, fingerTrayLiftPx)
 
         val viewRect = boardMetrics.viewportRectInRoot
         val matRect = boardMetrics.matRectInViewport
         // Joined pieces never fall back to the tray by accident; they stay on the table edge instead
         val draggedNow = puzzle.pieceById(currentDrag.pieceId)
-        val isJoinedGroup = draggedNow != null && draggedNow.zone == PieceZone.BOARD_LOOSE &&
-            JigsawEngine.groupMembers(puzzle, draggedNow).size > 1
-        if (boardMetrics.isValid && (isJoinedGroup ||
-            (pieceCenterRoot.x in (viewRect.left - 24f)..(viewRect.right + 24f) &&
-            pieceCenterRoot.y in (viewRect.top - 24f)..(viewRect.bottom + 24f)))
-        ) {
+        val companions = if (draggedNow != null && draggedNow.zone == PieceZone.BOARD_LOOSE) {
+            JigsawEngine.groupMembers(puzzle, draggedNow).filter { it.id != draggedNow.id }
+        } else {
+            emptyList()
+        }
+        val isJoinedGroup = companions.isNotEmpty()
+        val cellPx = if (boardMetrics.isValid) {
+            (matRect.width / puzzle.size.cols.toFloat()) * zoomScale
+        } else {
+            0f
+        }
+        val pieceCenterRoot = if (boardMetrics.isValid && draggedNow != null) {
+            clampDraggedPieceCenterRoot(
+                rawCenterRoot = rawCenterRoot,
+                piece = draggedNow,
+                companions = companions,
+                gridCols = puzzle.size.cols,
+                gridRows = puzzle.size.rows,
+                cellPx = cellPx,
+                viewRect = viewRect
+            )
+        } else {
+            rawCenterRoot
+        }
+        // Left, right, and top are clamped inside the gold border; only dragging past the bottom
+        // gold border returns a single piece to the tray.
+        if (boardMetrics.isValid && (isJoinedGroup || pieceCenterRoot.y <= viewRect.bottom + 24f)) {
             // Convert root piece center cleanly through the exact viewport zoom, pan, and puzzle mat bounds
             val localX = pieceCenterRoot.x - viewRect.left
             val localY = pieceCenterRoot.y - viewRect.top
@@ -131,7 +153,7 @@ fun ActiveJigsawTableScreen(
             triggerTapHaptic()
             viewModel.dropPieceOnBoard(currentDrag.pieceId, normX, normY)
         } else {
-            // Released below/outside the board -> smoothly return piece to tray
+            // Released below the bottom gold border -> smoothly return piece to tray
             viewModel.returnPieceToTray(currentDrag.pieceId)
         }
         dragSession = null
@@ -539,7 +561,7 @@ private fun JigsawTopToolbar(
     onToggleEdges: () -> Unit,
     onTogglePreview: () -> Unit
 ) {
-    val hasLoose = puzzle.looseBoardPieces.isNotEmpty()
+    val hasLoose = puzzle.singleLooseBoardPieces.isNotEmpty()
     Surface(
         color = ParlorEspresso.copy(alpha = 0.94f),
         border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.25f))

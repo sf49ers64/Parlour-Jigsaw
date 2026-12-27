@@ -195,4 +195,125 @@ class JigsawGroupingTest {
         assertEquals(25, old.totalPieces)
         assertEquals(-1, old.pieceById(b.id)!!.groupId)
     }
+
+    @Test
+    fun sweepClearsOnlySinglePiecesAndLeavesConnectedGroups() {
+        var state = puzzle()
+        val a = state.at(2, 2)
+        val b = state.at(2, 3)
+        val single1 = state.at(0, 0)
+        val single2 = state.at(4, 4)
+
+        // Join (a, b) into a connected loose group on the table
+        state = loose(JigsawEngine.dropPieceOnBoard(state, a.id, 0.4f, 1.2f, wideTable)).state
+        state = loose(JigsawEngine.dropPieceOnBoard(state, b.id, 0.4f + cell, 1.2f, wideTable)).state
+        // Place two unrelated single pieces loose on the table
+        state = loose(JigsawEngine.dropPieceOnBoard(state, single1.id, 0.2f, -0.3f, wideTable)).state
+        state = loose(JigsawEngine.dropPieceOnBoard(state, single2.id, 0.8f, -0.3f, wideTable)).state
+        state = state.copy(selectedPieceId = a.id)
+
+        assertEquals(4, state.looseBoardPieces.size)
+        assertEquals(setOf(single1.id, single2.id), state.singleLooseBoardPieces.map { it.id }.toSet())
+
+        val (afterFirstSweep, movedCount) = JigsawEngine.tidyLoosePiecesToTray(state)
+        assertEquals(2, movedCount)
+        assertEquals(PieceZone.TRAY, afterFirstSweep.pieceById(single1.id)!!.zone)
+        assertEquals(PieceZone.TRAY, afterFirstSweep.pieceById(single2.id)!!.zone)
+        assertEquals(PieceZone.BOARD_LOOSE, afterFirstSweep.pieceById(a.id)!!.zone)
+        assertEquals(PieceZone.BOARD_LOOSE, afterFirstSweep.pieceById(b.id)!!.zone)
+        assertEquals(afterFirstSweep.pieceById(a.id)!!.group, afterFirstSweep.pieceById(b.id)!!.group)
+        assertEquals(a.id, afterFirstSweep.selectedPieceId)
+        assertTrue(afterFirstSweep.singleLooseBoardPieces.isEmpty())
+
+        // Sweeping again leaves the connected group untouched
+        val (afterSecondSweep, secondMoved) = JigsawEngine.tidyLoosePiecesToTray(afterFirstSweep)
+        assertEquals(0, secondMoved)
+        assertEquals(2, afterSecondSweep.looseBoardPieces.size)
+    }
+
+    @Test
+    fun dragClampBlocksSidesAndTopBorderButAllowsBottom() {
+        val viewRect = androidx.compose.ui.geometry.Rect(left = 20f, top = 100f, right = 420f, bottom = 500f)
+        val cellPx = 100f
+        val tabbedPiece = JigsawPiece(
+            id = 1,
+            row = 1,
+            col = 1,
+            edges = PieceEdges(top = 1, right = 1, bottom = -1, left = 0),
+            zone = PieceZone.BOARD_LOOSE,
+            boardX = 0.5f,
+            boardY = 0.5f,
+            rotationSteps = 0
+        )
+
+        // Left border (flat left edge -> 0.5 * cellPx = 50f)
+        val clampedLeft = com.example.ui.boards.clampDraggedPieceCenterRoot(
+            rawCenterRoot = androidx.compose.ui.geometry.Offset(0f, 300f),
+            piece = tabbedPiece,
+            companions = emptyList(),
+            gridCols = 5,
+            gridRows = 5,
+            cellPx = cellPx,
+            viewRect = viewRect
+        )
+        assertEquals(20f + 50f, clampedLeft.x, 0.01f)
+        assertEquals(300f, clampedLeft.y, 0.01f)
+
+        // Right border (protruding right tab -> 0.74 * cellPx = 74f)
+        val clampedRight = com.example.ui.boards.clampDraggedPieceCenterRoot(
+            rawCenterRoot = androidx.compose.ui.geometry.Offset(500f, 300f),
+            piece = tabbedPiece,
+            companions = emptyList(),
+            gridCols = 5,
+            gridRows = 5,
+            cellPx = cellPx,
+            viewRect = viewRect
+        )
+        assertEquals(420f - 74f, clampedRight.x, 0.01f)
+
+        // Top border (protruding top tab -> 0.74 * cellPx = 74f)
+        val clampedTop = com.example.ui.boards.clampDraggedPieceCenterRoot(
+            rawCenterRoot = androidx.compose.ui.geometry.Offset(200f, 10f),
+            piece = tabbedPiece,
+            companions = emptyList(),
+            gridCols = 5,
+            gridRows = 5,
+            cellPx = cellPx,
+            viewRect = viewRect
+        )
+        assertEquals(100f + 74f, clampedTop.y, 0.01f)
+
+        // Bottom border: freely allowed below viewRect.bottom (for dragging to/from piece tray)
+        val allowedBottom = com.example.ui.boards.clampDraggedPieceCenterRoot(
+            rawCenterRoot = androidx.compose.ui.geometry.Offset(200f, 640f),
+            piece = tabbedPiece,
+            companions = emptyList(),
+            gridCols = 5,
+            gridRows = 5,
+            cellPx = cellPx,
+            viewRect = viewRect
+        )
+        assertEquals(200f, allowedBottom.x, 0.01f)
+        assertEquals(640f, allowedBottom.y, 0.01f)
+
+        // Joined companion to the right is also kept inside the right border
+        val rightCompanion = tabbedPiece.copy(
+            id = 2,
+            col = 2,
+            edges = PieceEdges(top = 0, right = 0, bottom = 0, left = -1),
+            boardX = 0.7f
+        )
+        val clampedGroupRight = com.example.ui.boards.clampDraggedPieceCenterRoot(
+            rawCenterRoot = androidx.compose.ui.geometry.Offset(500f, 640f),
+            piece = tabbedPiece,
+            companions = listOf(rightCompanion),
+            gridCols = 5,
+            gridRows = 5,
+            cellPx = cellPx,
+            viewRect = viewRect
+        )
+        // Companion is +100px right of piece and has flat right edge (+50px) -> max center X = 420 - 150 = 270
+        assertEquals(270f, clampedGroupRight.x, 0.01f)
+        assertEquals(640f, clampedGroupRight.y, 0.01f)
+    }
 }

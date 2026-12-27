@@ -787,13 +787,18 @@ class ParlorViewModel(
     fun tidyLoosePieces() {
         val session = _uiState.value.activeSession ?: return
         val (tidied, movedCount) = JigsawEngine.tidyLoosePiecesToTray(session.state)
+        val hasConnectedOnly = movedCount == 0 && session.state.looseBoardPieces.isNotEmpty()
         val mentor = _uiState.value.settings.selectedMentorId
         soundEngine.playSfx(if (movedCount > 0) ParlorSfx.PIECE_BRUSH else ParlorSfx.PIECE_TAP)
         _uiState.update { s ->
             val active = s.activeSession ?: return@update s
             s.copy(
                 activeSession = active.copy(state = tidied),
-                mentorMessage = if (movedCount > 0) mentor.tidyLines.random() else "The baize table is already neat and tidy!"
+                mentorMessage = when {
+                    movedCount > 0 -> mentor.tidyLines.random()
+                    hasConnectedOnly -> "Your connected pieces are safely staying on the table!"
+                    else -> "The baize table is already neat and tidy!"
+                }
             )
         }
         if (movedCount > 0) scheduleAutoSave()
