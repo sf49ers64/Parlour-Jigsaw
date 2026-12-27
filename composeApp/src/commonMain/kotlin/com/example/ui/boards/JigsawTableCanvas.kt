@@ -737,7 +737,6 @@ fun JigsawPieceTray(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
         ) {
             if (state.edgesOnlyFilter || showRotateChip) {
                 Row(

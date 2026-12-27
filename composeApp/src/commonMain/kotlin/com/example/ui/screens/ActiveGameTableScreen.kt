@@ -190,32 +190,6 @@ fun ActiveJigsawTableScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Top Jigsawscapes-inspired Parlor Toolbar
-            JigsawTopToolbar(
-                puzzle = puzzle,
-                onBack = { viewModel.exitToGallery() },
-                onTidy = {
-                    triggerTapHaptic()
-                    viewModel.tidyLoosePieces()
-                },
-                onToggleGhost = {
-                    triggerTapHaptic()
-                    viewModel.toggleGhostGuide()
-                },
-                onHint = {
-                    triggerTapHaptic()
-                    viewModel.requestMentorHint()
-                },
-                onToggleEdges = {
-                    triggerTapHaptic()
-                    viewModel.toggleEdgesOnly()
-                },
-                onTogglePreview = {
-                    triggerTapHaptic()
-                    viewModel.togglePreviewOverlay()
-                }
-            )
-
             // Compact Mentor Encouragement & Quick Audio/Options Bar
             if (settings.showMentorBanner) {
                 MentorCompanionStrip(
@@ -238,6 +212,7 @@ fun ActiveJigsawTableScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .statusBarsPadding()
                         .padding(horizontal = 14.dp, vertical = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -466,9 +441,33 @@ fun ActiveJigsawTableScreen(
                         viewModel.toggleEdgesOnly()
                     }
                 )
-            } else {
-                Spacer(Modifier.navigationBarsPadding())
             }
+
+            // Bottom Parlor Toolbar (below piece tray)
+            JigsawTopToolbar(
+                puzzle = puzzle,
+                onBack = { viewModel.exitToGallery() },
+                onTidy = {
+                    triggerTapHaptic()
+                    viewModel.tidyLoosePieces()
+                },
+                onToggleGhost = {
+                    triggerTapHaptic()
+                    viewModel.toggleGhostGuide()
+                },
+                onHint = {
+                    triggerTapHaptic()
+                    viewModel.requestMentorHint()
+                },
+                onToggleEdges = {
+                    triggerTapHaptic()
+                    viewModel.toggleEdgesOnly()
+                },
+                onTogglePreview = {
+                    triggerTapHaptic()
+                    viewModel.togglePreviewOverlay()
+                }
+            )
         }
 
         // Full-screen floating piece drag layer (exact overlay-local coordinate mapping!)
@@ -569,7 +568,7 @@ private fun JigsawTopToolbar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
+                .navigationBarsPadding()
                 .padding(horizontal = 4.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -695,6 +694,7 @@ private fun MentorCompanionStrip(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .statusBarsPadding()
             .padding(horizontal = 10.dp, vertical = 6.dp),
         color = ParlorMahogany.copy(alpha = 0.92f),
         shape = RoundedCornerShape(16.dp),
