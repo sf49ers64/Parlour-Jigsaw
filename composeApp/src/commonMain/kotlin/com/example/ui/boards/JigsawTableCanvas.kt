@@ -744,47 +744,56 @@ fun JigsawPieceTray(
                         .fillMaxWidth()
                         .background(ParlorMahogany.copy(alpha = 0.9f))
                         .padding(horizontal = 12.dp, vertical = 5.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (state.edgesOnlyFilter) {
-                        AssistChip(
-                            onClick = onClearEdgesFilter,
-                            modifier = Modifier.testTag("tray_edges_active_pill"),
-                            label = {
-                                Text(
-                                    text = "Edges Only · ${state.remainingEdgeCount} left",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = BrassGoldBright
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.CropFree,
-                                    contentDescription = null,
-                                    tint = BrassGoldBright,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                            },
-                            trailingIcon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Show all pieces",
-                                    tint = WarmSand,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            },
-                            colors = AssistChipDefaults.assistChipColors(
-                                containerColor = BrassGoldContainer.copy(alpha = 0.55f)
-                            ),
-                            border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.6f))
-                        )
-                    } else {
-                        Text(
-                            text = "Hold a piece to drag, or tap board to place",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = WarmSand
-                        )
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        if (state.edgesOnlyFilter) {
+                            AssistChip(
+                                onClick = onClearEdgesFilter,
+                                modifier = Modifier.testTag("tray_edges_active_pill"),
+                                label = {
+                                    Text(
+                                        text = "Edges Only · ${state.remainingEdgeCount} left",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = BrassGoldBright,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CropFree,
+                                        contentDescription = null,
+                                        tint = BrassGoldBright,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                },
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = "Show all pieces",
+                                        tint = WarmSand,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                },
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = BrassGoldContainer.copy(alpha = 0.55f)
+                                ),
+                                border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.6f))
+                            )
+                        } else {
+                            Text(
+                                text = "Hold to drag, or tap board to place",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = WarmSand,
+                                maxLines = 2,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                        }
                     }
 
                     if (showRotateChip) {
@@ -809,7 +818,9 @@ fun JigsawPieceTray(
                             Text(
                                 text = stringResource(Res.string.action_rotate),
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
