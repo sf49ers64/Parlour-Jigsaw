@@ -191,6 +191,15 @@ class ParlorViewModel(
         viewModelScope.launch { storage.setShowMentorBanner(enabled) }
     }
 
+    fun setExpertModeEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            storage.setExpertModeEnabled(enabled)
+            if (!enabled && _uiState.value.settings.defaultPuzzleSize == PuzzleSize.PIECES_500) {
+                storage.setDefaultPuzzleSize(PuzzleSize.PIECES_250)
+            }
+        }
+    }
+
     fun toggleGuideSheet(show: Boolean) {
         _uiState.update { it.copy(showGuideSheet = show) }
     }

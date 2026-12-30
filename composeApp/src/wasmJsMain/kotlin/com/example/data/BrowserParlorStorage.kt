@@ -61,6 +61,7 @@ class BrowserParlorStorage : ParlorStorage {
         const val MUSIC_ENABLED = "parlour_jigsaw_music_enabled"
         const val MUSIC_VOLUME = "parlour_jigsaw_music_volume"
         const val SHOW_MENTOR_BANNER = "parlour_jigsaw_show_mentor_banner"
+        const val EXPERT_MODE = "parlour_jigsaw_expert_mode_enabled"
         const val COMPLETED_PUZZLES_COUNT = "parlour_jigsaw_completed_count"
         const val TOTAL_PIECES_PLACED = "parlour_jigsaw_total_pieces"
         const val FASTEST_SOLVE_SECONDS = "parlour_jigsaw_fastest_seconds"
@@ -108,6 +109,7 @@ class BrowserParlorStorage : ParlorStorage {
             musicEnabled = readString(Keys.MUSIC_ENABLED)?.toBooleanStrictOrNull() ?: true,
             musicVolume = readString(Keys.MUSIC_VOLUME)?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 0.45f,
             showMentorBanner = readString(Keys.SHOW_MENTOR_BANNER)?.toBooleanStrictOrNull() ?: true,
+            expertModeEnabled = readString(Keys.EXPERT_MODE)?.toBooleanStrictOrNull() ?: false,
             completedPuzzlesCount = readString(Keys.COMPLETED_PUZZLES_COUNT)?.toIntOrNull() ?: 0,
             totalPiecesPlaced = readString(Keys.TOTAL_PIECES_PLACED)?.toIntOrNull() ?: 0,
             fastestSolveSeconds = readString(Keys.FASTEST_SOLVE_SECONDS)?.toIntOrNull() ?: 0,
@@ -159,6 +161,11 @@ class BrowserParlorStorage : ParlorStorage {
     override suspend fun setShowMentorBanner(enabled: Boolean) {
         writeString(Keys.SHOW_MENTOR_BANNER, enabled.toString())
         _settings.update { it.copy(showMentorBanner = enabled) }
+    }
+
+    override suspend fun setExpertModeEnabled(enabled: Boolean) {
+        writeString(Keys.EXPERT_MODE, enabled.toString())
+        _settings.update { it.copy(expertModeEnabled = enabled) }
     }
 
     override suspend fun recordPiecePlaced(count: Int) {

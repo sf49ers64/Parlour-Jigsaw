@@ -37,6 +37,7 @@ class ParlorPreferencesRepository(private val context: Context) : ParlorStorage 
         val MUSIC_ENABLED = booleanPreferencesKey("music_enabled")
         val MUSIC_VOLUME = floatPreferencesKey("music_volume")
         val SHOW_MENTOR_BANNER = booleanPreferencesKey("show_banter")
+        val EXPERT_MODE = booleanPreferencesKey("expert_mode_enabled")
         val COMPLETED_PUZZLES_COUNT = intPreferencesKey("completed_puzzles_count")
         val TOTAL_PIECES_PLACED = intPreferencesKey("total_pieces_placed")
         val FASTEST_SOLVE_SECONDS = intPreferencesKey("fastest_solve_seconds")
@@ -54,6 +55,7 @@ class ParlorPreferencesRepository(private val context: Context) : ParlorStorage 
             musicEnabled = prefs[Keys.MUSIC_ENABLED] ?: true,
             musicVolume = prefs[Keys.MUSIC_VOLUME] ?: 0.45f,
             showMentorBanner = prefs[Keys.SHOW_MENTOR_BANNER] ?: true,
+            expertModeEnabled = prefs[Keys.EXPERT_MODE] ?: false,
             completedPuzzlesCount = prefs[Keys.COMPLETED_PUZZLES_COUNT] ?: 0,
             totalPiecesPlaced = prefs[Keys.TOTAL_PIECES_PLACED] ?: 0,
             fastestSolveSeconds = prefs[Keys.FASTEST_SOLVE_SECONDS] ?: 0,
@@ -95,6 +97,10 @@ class ParlorPreferencesRepository(private val context: Context) : ParlorStorage 
 
     override suspend fun setShowMentorBanner(enabled: Boolean) {
         context.parlorDataStore.edit { it[Keys.SHOW_MENTOR_BANNER] = enabled }
+    }
+
+    override suspend fun setExpertModeEnabled(enabled: Boolean) {
+        context.parlorDataStore.edit { it[Keys.EXPERT_MODE] = enabled }
     }
 
     override suspend fun recordPiecePlaced(count: Int) {

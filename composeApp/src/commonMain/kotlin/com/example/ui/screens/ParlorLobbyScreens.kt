@@ -658,13 +658,13 @@ fun GuideSectionCard(section: GuideSection) {
 fun TableSettingsScreen(
     extraBottomPadding: Dp = 0.dp,
     uiState: ParlorUiState,
-    onSelectFinish: (String) -> Unit,
     onToggleHaptics: (Boolean) -> Unit,
     onToggleSfx: (Boolean) -> Unit,
     onToggleMusic: (Boolean) -> Unit,
     onChangeMusicVolume: (Float) -> Unit,
     onToggleRotationDefault: (Boolean) -> Unit,
     onToggleMentorBanner: (Boolean) -> Unit,
+    onToggleExpertMode: (Boolean) -> Unit,
     onInstallExpansionPack: (PickedExpansionZip) -> Unit = {},
     onRemoveExpansionPack: (ExpansionPack) -> Unit = {},
     onDismissPackMessage: () -> Unit = {},
@@ -684,80 +684,10 @@ fun TableSettingsScreen(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Tailor the baize cloth, room lighting, and parlour audio comforts.",
+                    text = "Tailor parlour audio, piece behavior, expert puzzles, and expansion packs.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-        }
-
-        item {
-            Text(
-                text = "Baize Tabletop Cloth",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                AllTableFinishes.chunked(2).forEach { rowFinishes ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Min),   // both cards in a row share the taller one's height
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        rowFinishes.forEach { finish ->
-                            val selected = finish.id == settings.tableFinishId
-                            Card(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight()
-                                    .clip(RoundedCornerShape(18.dp))   // keep the press/hover highlight inside the rounded corners
-                                    .clickable { onSelectFinish(finish.id) }
-                                    .testTag("table_finish_${finish.id}"),
-                                shape = RoundedCornerShape(18.dp),
-                                border = BorderStroke(
-                                    width = if (selected) 2.dp else 1.dp,
-                                    color = if (selected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.outlineVariant
-                                )
-                            ) {
-                                Column {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(54.dp)
-                                            .background(Brush.linearGradient(listOf(finish.feltTop, finish.feltBottom))),
-                                        contentAlignment = Alignment.CenterEnd
-                                    ) {
-                                        if (selected) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.CheckCircle,
-                                                contentDescription = "Selected finish",
-                                                tint = BrassGoldBright,
-                                                modifier = Modifier
-                                                    .padding(10.dp)
-                                                    .size(22.dp)
-                                            )
-                                        }
-                                    }
-                                    Column(modifier = Modifier.padding(12.dp)) {
-                                        Text(
-                                            text = finish.displayName,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = finish.subtitle,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -863,6 +793,14 @@ fun TableSettingsScreen(
                         checked = settings.showMentorBanner,
                         onCheckedChange = onToggleMentorBanner,
                         tag = "toggle_mentor_banner"
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    SettingsToggleRow(
+                        title = "Expert Mode (500 Pieces)",
+                        subtitle = "Unlock the 500-piece Grand Salon puzzle option in Puzzle Setup",
+                        checked = settings.expertModeEnabled,
+                        onCheckedChange = onToggleExpertMode,
+                        tag = "toggle_expert_mode"
                     )
                 }
             }

@@ -235,6 +235,7 @@ private fun ParlorHallScaffold(
                 initialSize = uiState.settings.defaultPuzzleSize,
                 initialRotation = uiState.settings.rotationEnabled,
                 selectedMentor = uiState.settings.selectedMentorId,
+                expertModeEnabled = uiState.settings.expertModeEnabled,
                 savedPuzzlesForArtwork = uiState.savedPuzzles.filter { it.artworkId == setupArtwork.id },
                 onResumeSaved = { viewModel.resumeSavedPuzzle(it) },
                 onSelectMentor = { viewModel.setSelectedMentor(it) },
@@ -286,13 +287,13 @@ private fun ParlorTabBody(
             ParlorTab.TABLE -> TableSettingsScreen(
                 extraBottomPadding = extraBottomPadding,
                 uiState = uiState,
-                onSelectFinish = { viewModel.setTableFinish(it) },
                 onToggleHaptics = { viewModel.setHapticsEnabled(it) },
                 onToggleSfx = { viewModel.setSfxEnabled(it) },
                 onToggleMusic = { viewModel.setMusicEnabled(it) },
                 onChangeMusicVolume = { viewModel.setMusicVolume(it) },
                 onToggleRotationDefault = { viewModel.setRotationEnabled(it) },
                 onToggleMentorBanner = { viewModel.setShowMentorBanner(it) },
+                onToggleExpertMode = { viewModel.setExpertModeEnabled(it) },
                 onInstallExpansionPack = { viewModel.installExpansionPack(it) },
                 onRemoveExpansionPack = { viewModel.removeExpansionPack(it) },
                 onDismissPackMessage = { viewModel.clearPackMessage() }

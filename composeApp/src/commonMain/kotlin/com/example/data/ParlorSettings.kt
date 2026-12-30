@@ -21,6 +21,7 @@ data class ParlorSettings(
     val musicEnabled: Boolean = true,
     val musicVolume: Float = 0.45f,
     val showMentorBanner: Boolean = true,
+    val expertModeEnabled: Boolean = false,
     val completedPuzzlesCount: Int = 0,
     val totalPiecesPlaced: Int = 0,
     val fastestSolveSeconds: Int = 0,
@@ -56,6 +57,7 @@ interface ParlorStorage {
     suspend fun setMusicEnabled(enabled: Boolean)
     suspend fun setMusicVolume(volume: Float)
     suspend fun setShowMentorBanner(enabled: Boolean)
+    suspend fun setExpertModeEnabled(enabled: Boolean)
     suspend fun recordPiecePlaced(count: Int = 1)
     suspend fun recordPuzzleCompleted(artworkId: String, elapsedSeconds: Int)
 

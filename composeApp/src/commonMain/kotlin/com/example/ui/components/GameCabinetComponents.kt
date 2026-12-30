@@ -523,13 +523,18 @@ fun PuzzleSetupSheetContent(
     initialSize: PuzzleSize,
     initialRotation: Boolean,
     selectedMentor: MentorId,
+    expertModeEnabled: Boolean = false,
     savedPuzzlesForArtwork: List<SavedPuzzleSummary> = emptyList(),
     onResumeSaved: (SavedPuzzleSummary) -> Unit = {},
     onSelectMentor: (MentorId) -> Unit,
     onStartPuzzle: (PuzzleSize, Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var chosenSize by remember(artwork.id) { mutableStateOf(initialSize) }
+    val availableSizes = remember(expertModeEnabled) {
+        if (expertModeEnabled) PuzzleSize.entries else PuzzleSize.entries.filter { it != PuzzleSize.PIECES_500 }
+    }
+    val effectiveInitialSize = if (initialSize in availableSizes) initialSize else PuzzleSize.PIECES_250
+    var chosenSize by remember(artwork.id, expertModeEnabled) { mutableStateOf(effectiveInitialSize) }
     var rotationOn by remember(artwork.id) { mutableStateOf(initialRotation) }
     val matchingSave = remember(savedPuzzlesForArtwork, chosenSize) {
         savedPuzzlesForArtwork.firstOrNull { it.size == chosenSize }
@@ -628,8 +633,8 @@ fun PuzzleSetupSheetContent(
 
         // Puzzle Size Selector
         val sizeListState = rememberLazyListState()
-        LaunchedEffect(artwork.id) {
-            val idx = PuzzleSize.entries.indexOf(chosenSize)
+        LaunchedEffect(artwork.id, expertModeEnabled) {
+            val idx = availableSizes.indexOf(chosenSize)
             if (idx > 0) sizeListState.scrollToItem((idx - 1).coerceAtLeast(0))
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -642,7 +647,7 @@ fun PuzzleSetupSheetContent(
                 state = sizeListState,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(PuzzleSize.entries, key = { it.id }) { size ->
+                items(availableSizes, key = { it.id }) { size ->
                     val selected = size == chosenSize
                     Surface(
                         modifier = Modifier
