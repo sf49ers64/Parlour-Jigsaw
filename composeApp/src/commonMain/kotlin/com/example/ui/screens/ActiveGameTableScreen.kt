@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.resources.Res
 import com.example.resources.action_play_again
 import com.example.resources.action_save_exit
@@ -177,6 +178,39 @@ fun ActiveJigsawTableScreen(
         viewModel.exitToGallery()
     }
 
+    val showZoomControl = !session.isLoadingPieces && assets != null && puzzle.size.maxDim >= 6 && !puzzle.isCompleted
+    val isZoomed = zoomScale > 1.05f
+    val isAtMaxZoom = zoomScale >= zoomPresets.last() - 0.1f
+    val zoomLabel = if (!isZoomed) {
+        "1×"
+    } else if (kotlin.math.abs(zoomScale - zoomScale.toInt()) < 0.08f) {
+        "${zoomScale.toInt()}×"
+    } else {
+        val tenths = kotlin.math.round(zoomScale * 10f).toInt()
+        "${tenths / 10}.${tenths % 10}×"
+    }
+
+    fun cycleZoom() {
+        triggerTapHaptic()
+        val nextStep = zoomPresets.firstOrNull { it > zoomScale + 0.12f } ?: 1f
+        zoomScale = nextStep
+        if (nextStep <= 1.01f) {
+            panOffset = Offset.Zero
+        } else {
+            val maxPan = computeBoardMaxPan(
+                viewportWidth = boardMetrics.viewportRectInRoot.width,
+                viewportHeight = boardMetrics.viewportRectInRoot.height,
+                matWidth = boardMetrics.matRectInViewport.width,
+                matHeight = boardMetrics.matRectInViewport.height,
+                zoom = nextStep
+            )
+            panOffset = Offset(
+                panOffset.x.coerceIn(-maxPan.x, maxPan.x),
+                panOffset.y.coerceIn(-maxPan.y, maxPan.y)
+            )
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -190,13 +224,17 @@ fun ActiveJigsawTableScreen(
             )
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Compact Mentor Encouragement & Quick Audio/Options Bar
+            // Compact Mentor Encouragement & Quick Audio/Zoom/Options Bar
             if (settings.showMentorBanner) {
                 MentorCompanionStrip(
                     mentor = settings.selectedMentorId,
                     message = uiState.mentorMessage,
                     hasHintReadyToPlace = puzzle.hintedPieceId != null && !puzzle.isCompleted,
                     audioOn = settings.musicEnabled || settings.sfxEnabled,
+                    showZoomControl = showZoomControl,
+                    zoomLabel = zoomLabel,
+                    isZoomed = isZoomed,
+                    isAtMaxZoom = isAtMaxZoom,
                     onTapMentor = {
                         triggerTapHaptic()
                         viewModel.askMentorEncouragement()
@@ -206,6 +244,7 @@ fun ActiveJigsawTableScreen(
                         viewModel.requestMentorHint()
                     },
                     onToggleAudio = { viewModel.toggleAllAudioQuick() },
+                    onCycleZoom = { cycleZoom() },
                     onOpenOptions = { viewModel.toggleTableOptionsSheet(true) }
                 )
             } else {
@@ -214,7 +253,7 @@ fun ActiveJigsawTableScreen(
                         .fillMaxWidth()
                         .statusBarsPadding()
                         .padding(horizontal = 14.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -222,11 +261,20 @@ fun ActiveJigsawTableScreen(
                         style = MaterialTheme.typography.labelMedium,
                         color = WarmSand,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
-                    Row {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         val audioOn = settings.musicEnabled || settings.sfxEnabled
-                        IconButton(onClick = { viewModel.toggleAllAudioQuick() }) {
+                        IconButton(
+                            onClick = { viewModel.toggleAllAudioQuick() },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .testTag("table_audio_toggle")
+                        ) {
                             Icon(
                                 imageVector = if (audioOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
                                 contentDescription = stringResource(Res.string.cd_audio_toggle),
@@ -234,7 +282,20 @@ fun ActiveJigsawTableScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                         }
-                        IconButton(onClick = { viewModel.toggleTableOptionsSheet(true) }) {
+                        if (showZoomControl) {
+                            CompactZoomButton(
+                                zoomLabel = zoomLabel,
+                                isZoomed = isZoomed,
+                                isAtMaxZoom = isAtMaxZoom,
+                                onClick = { cycleZoom() }
+                            )
+                        }
+                        IconButton(
+                            onClick = { viewModel.toggleTableOptionsSheet(true) },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .testTag("table_options_button")
+                        ) {
                             Icon(
                                 imageVector = Icons.Rounded.Tune,
                                 contentDescription = "Table options",
@@ -319,66 +380,6 @@ fun ActiveJigsawTableScreen(
                         },
                         onDismissPreview = { viewModel.togglePreviewOverlay(false) }
                     )
-
-                    // Multi-step Zoom Toggle for larger grids (36–500 pcs); also supports two-finger pinch
-                    if (puzzle.size.maxDim >= 6 && !puzzle.isCompleted) {
-                        val isZoomed = zoomScale > 1.05f
-                        val zoomLabel = if (!isZoomed) {
-                            "1×"
-                        } else if (kotlin.math.abs(zoomScale - zoomScale.toInt()) < 0.08f) {
-                            "${zoomScale.toInt()}×"
-                        } else {
-                            val tenths = kotlin.math.round(zoomScale * 10f).toInt()
-                            "${tenths / 10}.${tenths % 10}×"
-                        }
-                        Surface(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(10.dp)
-                                .clip(RoundedCornerShape(50))
-                                .clickable {
-                                    val nextStep = zoomPresets.firstOrNull { it > zoomScale + 0.12f } ?: 1f
-                                    zoomScale = nextStep
-                                    if (nextStep <= 1.01f) {
-                                        panOffset = Offset.Zero
-                                    } else {
-                                        val maxPan = computeBoardMaxPan(
-                                            viewportWidth = boardMetrics.viewportRectInRoot.width,
-                                            viewportHeight = boardMetrics.viewportRectInRoot.height,
-                                            matWidth = boardMetrics.matRectInViewport.width,
-                                            matHeight = boardMetrics.matRectInViewport.height,
-                                            zoom = nextStep
-                                        )
-                                        panOffset = Offset(
-                                            panOffset.x.coerceIn(-maxPan.x, maxPan.x),
-                                            panOffset.y.coerceIn(-maxPan.y, maxPan.y)
-                                        )
-                                    }
-                                }
-                                .testTag("board_zoom_toggle"),
-                            color = ParlorEspresso.copy(alpha = 0.86f),
-                            shape = RoundedCornerShape(50),
-                            border = BorderStroke(1.dp, BrassGold.copy(alpha = 0.65f))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (zoomScale >= zoomPresets.last() - 0.1f) Icons.Rounded.ZoomOut else Icons.Rounded.ZoomIn,
-                                    contentDescription = if (isZoomed) "Cycle zoom level" else "Zoom in",
-                                    tint = BrassGoldBright,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = zoomLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = WarmIvory
-                                )
-                            }
-                        }
-                    }
 
                     androidx.compose.animation.AnimatedVisibility(
                         visible = puzzle.isCompleted,
@@ -681,14 +682,67 @@ private fun ToolbarIconButton(
 }
 
 @Composable
+private fun CompactZoomButton(
+    zoomLabel: String,
+    isZoomed: Boolean,
+    isAtMaxZoom: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .widthIn(min = 38.dp)
+            .height(38.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .testTag("board_zoom_toggle"),
+        color = if (isZoomed) BrassGoldContainer.copy(alpha = 0.82f) else ParlorEspresso.copy(alpha = 0.68f),
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isZoomed) BrassGoldBright else BrassGold.copy(alpha = 0.48f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = if (isAtMaxZoom) Icons.Rounded.ZoomOut else Icons.Rounded.ZoomIn,
+                contentDescription = if (isZoomed) "Cycle zoom level" else "Zoom in",
+                tint = if (isZoomed) BrassGoldBright else WarmIvory,
+                modifier = Modifier.size(15.dp)
+            )
+            Text(
+                text = zoomLabel,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 10.sp,
+                    lineHeight = 11.sp
+                ),
+                fontWeight = FontWeight.Bold,
+                color = if (isZoomed) BrassGoldBright else WarmSand,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+    }
+}
+
+@Composable
 private fun MentorCompanionStrip(
     mentor: MentorId,
     message: String,
     hasHintReadyToPlace: Boolean,
     audioOn: Boolean,
+    showZoomControl: Boolean,
+    zoomLabel: String,
+    isZoomed: Boolean,
+    isAtMaxZoom: Boolean,
     onTapMentor: () -> Unit,
     onMentorPlaceHint: () -> Unit,
     onToggleAudio: () -> Unit,
+    onCycleZoom: () -> Unit,
     onOpenOptions: () -> Unit
 ) {
     Surface(
@@ -703,9 +757,9 @@ private fun MentorCompanionStrip(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                .padding(start = 8.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Image(
                 painter = painterResource(mentor.portraitRes),
@@ -762,32 +816,46 @@ private fun MentorCompanionStrip(
                 )
             }
 
-            IconButton(
-                onClick = onToggleAudio,
-                modifier = Modifier
-                    .size(42.dp)
-                    .testTag("table_audio_toggle")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Icon(
-                    imageVector = if (audioOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
-                    contentDescription = stringResource(Res.string.cd_audio_toggle),
-                    tint = if (audioOn) BrassGoldBright else WarmSand.copy(alpha = 0.55f),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+                IconButton(
+                    onClick = onToggleAudio,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .testTag("table_audio_toggle")
+                ) {
+                    Icon(
+                        imageVector = if (audioOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                        contentDescription = stringResource(Res.string.cd_audio_toggle),
+                        tint = if (audioOn) BrassGoldBright else WarmSand.copy(alpha = 0.55f),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
 
-            IconButton(
-                onClick = onOpenOptions,
-                modifier = Modifier
-                    .size(42.dp)
-                    .testTag("table_options_button")
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Tune,
-                    contentDescription = "Puzzle options",
-                    tint = WarmIvory,
-                    modifier = Modifier.size(20.dp)
-                )
+                if (showZoomControl) {
+                    CompactZoomButton(
+                        zoomLabel = zoomLabel,
+                        isZoomed = isZoomed,
+                        isAtMaxZoom = isAtMaxZoom,
+                        onClick = onCycleZoom
+                    )
+                }
+
+                IconButton(
+                    onClick = onOpenOptions,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .testTag("table_options_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Tune,
+                        contentDescription = "Puzzle options",
+                        tint = WarmIvory,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
     }
