@@ -247,10 +247,10 @@ object ParlorSfxSynthesizer {
                 addFeltNote(b, 0.16f, 440.00f, 0.36f, 0.30f)
                 addFeltNote(b, 0.16f, 329.63f, 0.36f, 0.22f)
             }
-            ParlorSfx.PIECE_PICKUP -> renderBufferNormalized(0.06f, peak = 0.30f) { b ->
+            ParlorSfx.PIECE_PICKUP -> renderBufferNormalized(0.06f, peak = 0.11f) { b ->
                 addFilteredNoise(
                     b, startSec = 0f, dur = 0.03f, amp = 1f, type = FilterType.BAND_PASS,
-                    freq = 2300f, q = 1.1f, attack = 0.002f, decay = 110f, seed = 11
+                    freq = 2050f, q = 1.1f, attack = 0.003f, decay = 110f, seed = 11
                 )
             }
             ParlorSfx.PIECE_TAP -> renderBuffer(0.055f) { b ->
