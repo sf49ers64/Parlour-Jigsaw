@@ -253,11 +253,11 @@ object ParlorSfxSynthesizer {
                     freq = 2050f, q = 1.1f, attack = 0.003f, decay = 110f, seed = 11
                 )
             }
-            ParlorSfx.PIECE_TAP -> renderBuffer(0.055f) { b ->
+            ParlorSfx.PIECE_TAP -> renderBufferNormalized(0.055f, peak = 0.11f) { b ->
                 addCrispTap(b, startSec = 0.0f, freq = 940f, amp = 0.34f, decay = 115f)
                 addCrispTap(b, startSec = 0.004f, freq = 1860f, amp = 0.18f, decay = 160f)
             }
-            ParlorSfx.PIECE_SNAP -> renderBufferNormalized(0.12f, peak = 0.55f) { b ->
+            ParlorSfx.PIECE_SNAP -> renderBufferNormalized(0.12f, peak = 0.20f) { b ->
                 addFilteredNoise(
                     b, startSec = 0f, dur = 0.006f, amp = 1f, type = FilterType.BAND_PASS,
                     freq = 2600f, q = 1.6f, attack = 0.0005f, decay = 300f, seed = 51
@@ -268,7 +268,7 @@ object ParlorSfxSynthesizer {
                 )
                 addThump(b, startSec = 0.018f, freq = 150f, amp = 0.5f, decay = 60f)
             }
-            ParlorSfx.PIECE_BRUSH -> renderBuffer(0.075f) { b ->
+            ParlorSfx.PIECE_BRUSH -> renderBufferNormalized(0.075f, peak = 0.11f) { b ->
                 addCrispTap(b, startSec = 0.0f, freq = 1080f, amp = 0.22f, decay = 130f)
                 addCrispTap(b, startSec = 0.026f, freq = 860f, amp = 0.18f, decay = 130f)
             }
